@@ -615,7 +615,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <button class="icon-btn mon-mode-btn" data-mode="off" aria-pressed="false">OFF</button>
     <button class="icon-btn mon-mode-btn" data-mode="dry" aria-pressed="true">ドライ（低遅延）</button>
     <button class="icon-btn mon-mode-btn" data-mode="fx" aria-pressed="false">FX付き</button>
-    <label class="mon-vol">モニター音量 <input type="range" id="monitorVol" min="0" max="150" value="100" aria-label="モニター音量"><output id="monitorVolOut">100%</output></label>
+    <label class="mon-vol">モニター音量 <input type="range" id="monitorVol" min="0" max="300" value="100" aria-label="モニター音量"><output id="monitorVolOut">100%</output></label>
     <button class="icon-btn" id="btnRecScroll" aria-pressed="true">オートスクロール</button>
   </div>
   <p class="rec-note">電話用の音声処理（エコー除去・ノイズ抑制・自動音量）は切って、無圧縮PCMで録音しています。モニター「ドライ」は素の声を最短経路で返す低遅延モードです（パンは反映されます。FXは再生時にかかります）。「FX付き」はFX込みで聞けますが遅延が増える場合があります。有線でもiOS Safari／WebAudioの入力＋出力バッファ分の遅れは残ります（設定の環境診断にbaseLatency／outputLatency／推定合計を大きく表示します。その数値をそのまま伝えてください）。スピーカーだとハウリング注意。モニター音は録音データに焼き込まれません。</p>
@@ -636,7 +636,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
 
   <h3>基本</h3>
   <div class="ctl"><div class="lab"><span>音量</span><output id="oVol"></output></div>
-    <input type="range" id="inVol" min="0" max="150" value="90"></div>
+    <input type="range" id="inVol" min="0" max="300" value="90"></div>
   <div class="ctl"><div class="lab"><span>パン（左右）</span><output id="oPan"></output></div>
     <input type="range" id="inPan" min="-100" max="100" value="0"></div>
   <div class="ctl"><div class="lab"><span>トラックの高さ</span><output id="oHeight"></output></div>
@@ -658,7 +658,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <div class="ctl"><div class="lab"><span>終わりカット</span><output id="oTrimE"></output></div>
       <input type="range" id="inTrimE" min="0" max="10" step="0.05" value="0"></div>
     <div class="ctl"><div class="lab"><span>クリップ音量</span><output id="oClipGain"></output></div>
-      <input type="range" id="inClipGain" min="0" max="150" value="100"></div>
+      <input type="range" id="inClipGain" min="0" max="300" value="100"></div>
   </div>
   <div class="btn-row">
     <button class="small-btn" id="btnSplit2">✂ 再生ヘッドで分割</button>
@@ -744,7 +744,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
   <div class="ctl"><div class="lab"><span>入力ゲイン（録音前・録音中に効きます）</span><output id="oInputGainSet">0 dB</output></div>
     <input type="range" id="inputGainSet" min="-12" max="24" step="1" value="0" aria-label="マイク入力ゲイン（dB）"></div>
   <div class="ctl"><div class="lab"><span>モニター音量（イヤホンへ返す自分の声）</span><output id="oMonitorVolSet">100%</output></div>
-    <input type="range" id="monitorVolSet" min="0" max="150" value="100" aria-label="モニター音量"></div>
+    <input type="range" id="monitorVolSet" min="0" max="300" value="100" aria-label="モニター音量"></div>
   <div class="btn-row">
     <button class="small-btn set-toggle" id="btnNormalizeRec" aria-pressed="false">録音後ノーマライズ OFF</button>
   </div>
@@ -772,7 +772,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
   </div>
   <div class="set-row">
     <label for="masterVol">マスター音量</label>
-    <input type="range" id="masterVol" min="0" max="150" value="100" style="flex:1;min-width:120px" aria-label="マスター音量">
+    <input type="range" id="masterVol" min="0" max="300" value="100" style="flex:1;min-width:120px" aria-label="マスター音量">
     <div class="meter" aria-hidden="true"><i id="masterMeter"></i></div>
   </div>
   <div class="set-row">
@@ -1035,7 +1035,7 @@ function toast(msg,ms){const el=$("toast");el.textContent=msg;el.classList.add("
    permission state) and distinguish errors by name instead of
    blaming the user's settings. On a plain HTTPS page opened
    directly (e.g. GitHub Pages index.html in Safari) both work. */
-const APP_VERSION="2026-12-24 tune2";
+const APP_VERSION="2026-12-24 tune3";
 const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）",
   micAttempts:"未試行",capturePath:"未開始",recStage:"待機中",micRate:0,micLabel:"",
   monitorInfo:"未起動（再生／REC後に表示）",monitorOk:null,
@@ -1279,6 +1279,92 @@ const BUILTIN_PRESETS=[
    dist:{p:{drive:40,tone:3200,mix:55}},
    chorus:{p:{mix:18,rate:0.6,depth:6,feedback:5}},
    reverb:{p:{mix:12,size:1.8,predelay:35,damping:3800}}})},
+ /* --- expanded palette (same voicing rules: dry voice in front,
+    wet tails dark/high-passed/pre-delayed, conservative outDb so
+    no preset jumps in level or pushes peaks into the ceiling) --- */
+ {name:"ウィスパー（エアリー）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-56,range:8,attack:8,hold:180,release:220}},
+   pitch:{p:{amt:45,speed:35,hum:70}},
+   eq:{p:{low:-4,midFreq:3000,mid:-1,high:4}},
+   comp:{p:{threshold:-24,ratio:2,attack:30,release:200,makeup:0}},
+   deesser:{p:{freq:7000,threshold:-34,ratio:2}},
+   delay:{p:{mix:6,time:450,feedback:20,tone:3500}},
+   reverb:{p:{mix:18,size:2.4,predelay:60,damping:7000}}})},
+ {name:"パワフル（ロック）",outDb:-1.0,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-50,range:12,attack:4,hold:120,release:160}},
+   pitch:{p:{amt:60,speed:50,hum:45}},
+   eq:{p:{low:1,midFreq:2500,mid:2,high:2}},
+   comp:{p:{threshold:-14,ratio:4,attack:5,release:120,makeup:1}},
+   deesser:{p:{freq:6500,threshold:-26,ratio:3}},
+   dist:{p:{drive:18,tone:5000,mix:25}},
+   reverb:{p:{mix:8,size:1.4,predelay:30,damping:5000}}})},
+ {name:"ポップ（明るく前へ）",outDb:-0.8,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-50,range:10,attack:5,hold:150,release:180}},
+   pitch:{p:{amt:80,speed:70,hum:25}},
+   eq:{p:{low:-3,midFreq:3200,mid:2.5,high:3.5}},
+   comp:{p:{threshold:-16,ratio:3.5,attack:8,release:140,makeup:0}},
+   deesser:{p:{freq:6800,threshold:-28,ratio:3}},
+   delay:{p:{mix:10,time:340,feedback:22,tone:5000}},
+   reverb:{p:{mix:10,size:1.7,predelay:45,damping:6500}}})},
+ {name:"R&B（ソウル）",outDb:-0.8,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-52,range:10,attack:6,hold:160,release:200}},
+   pitch:{p:{amt:65,speed:45,hum:55}},
+   formant:{p:{shift:-6,mix:30}},
+   eq:{p:{low:1.5,midFreq:400,mid:-1,high:1.5}},
+   comp:{p:{threshold:-18,ratio:3,attack:15,release:180,makeup:0}},
+   deesser:{p:{freq:6000,threshold:-30,ratio:2.5}},
+   chorus:{p:{mix:10,rate:0.5,depth:5,feedback:5}},
+   delay:{p:{mix:12,time:420,feedback:30,tone:3800}},
+   reverb:{p:{mix:16,size:2.6,predelay:55,damping:5200}}})},
+ {name:"ラジオボイス",outDb:-1.2,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-45,range:14,attack:3,hold:100,release:140}},
+   pitch:{p:{amt:50,speed:60,hum:30}},
+   formant:{p:{shift:6,mix:35}},
+   eq:{p:{low:-8,midFreq:1800,mid:4,high:-6}},
+   comp:{p:{threshold:-12,ratio:6,attack:3,release:100,makeup:2}},
+   dist:{p:{drive:22,tone:3500,mix:35}}})},
+ {name:"電話（テレフォン）",outDb:-1.5,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-42,range:16,attack:2,hold:80,release:120}},
+   pitch:{p:{amt:40,speed:50,hum:40}},
+   eq:{p:{low:-12,midFreq:1500,mid:5,high:-12}},
+   comp:{p:{threshold:-10,ratio:8,attack:2,release:80,makeup:2}},
+   dist:{p:{drive:30,tone:2500,mix:45}}})},
+ {name:"ロボット（ボコーダー風）",outDb:-1.0,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-48,range:12,attack:3,hold:100,release:140}},
+   pitch:{p:{amt:100,speed:98,hum:0}},
+   formant:{p:{shift:-20,mix:60}},
+   eq:{p:{low:-2,midFreq:1000,mid:2,high:-2}},
+   comp:{p:{threshold:-14,ratio:5,attack:2,release:90,makeup:0}},
+   chorus:{p:{mix:25,rate:0.3,depth:6,feedback:20}},
+   delay:{p:{mix:8,time:180,feedback:35,tone:3000}}})},
+ {name:"ダブル（コーラス厚め）",outDb:-1.0,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-50,range:10,attack:5,hold:150,release:180}},
+   pitch:{p:{amt:70,speed:60,hum:35}},
+   eq:{p:{low:-2,midFreq:2800,mid:1,high:2}},
+   comp:{p:{threshold:-17,ratio:3,attack:10,release:150,makeup:0}},
+   deesser:{p:{freq:6500,threshold:-29,ratio:3}},
+   chorus:{p:{mix:38,rate:0.7,depth:7,feedback:12}},
+   reverb:{p:{mix:12,size:1.9,predelay:40,damping:5800}}})},
+ {name:"ディレイ強調（やまびこ）",outDb:-1.2,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-50,range:10,attack:5,hold:150,release:180}},
+   pitch:{p:{amt:70,speed:60,hum:35}},
+   eq:{p:{low:-3,midFreq:3000,mid:1.5,high:2.5}},
+   comp:{p:{threshold:-16,ratio:3,attack:8,release:140,makeup:0}},
+   deesser:{p:{freq:6500,threshold:-28,ratio:3}},
+   delay:{p:{mix:32,time:375,feedback:45,tone:4500}},
+   reverb:{p:{mix:10,size:1.8,predelay:45,damping:5500}}})},
+ {name:"大ホール（リバーブ大）",outDb:-1.2,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-54,range:8,attack:8,hold:180,release:220}},
+   pitch:{p:{amt:60,speed:45,hum:55}},
+   eq:{p:{low:-2.5,midFreq:2600,mid:1,high:2}},
+   comp:{p:{threshold:-19,ratio:2.5,attack:20,release:200,makeup:0}},
+   deesser:{p:{freq:6500,threshold:-31,ratio:2.5}},
+   delay:{p:{mix:8,time:500,feedback:25,tone:3600}},
+   reverb:{p:{mix:38,size:4.2,predelay:80,damping:4800}}})},
+ {name:"ドライ（近くで素直に）",outDb:-0.3,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-52,range:8,attack:6,hold:150,release:200}},
+   eq:{p:{low:-2,midFreq:1000,mid:0,high:1}},
+   comp:{p:{threshold:-20,ratio:2,attack:20,release:180,makeup:0}}})},
  {name:"すべてOFF（素の声）",outDb:0,proc:defaultProc()},
 ];
 
@@ -1558,21 +1644,25 @@ function ensureCtx(){
   if(state.ctx)return state.ctx;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){toast("このブラウザはWeb Audioに対応していません。Safariで開いてください。");return null;}
-  /* Minimum-latency engine, device sample rate:
-     - latencyHint as a small positive number (0.001s = 1ms) asks for
-       the smallest buffer the device allows. A literal 0 is avoided
-       on purpose: implementations that treat 0 as "unspecified" would
-       silently fall back to a larger default buffer, while a tiny
-       positive value is clamped up to the minimum render quantum.
-       If numeric hints are rejected, fall back to "interactive",
-       then to the browser default -- recording must never die here.
+  /* Low-latency engine, device sample rate:
+     - latencyHint 0.005 (5ms) asks for a small buffer WITHOUT
+       demanding the absolute minimum. The previous 0.001 request
+       could shrink the render buffer to a single 128-frame quantum
+       (~2.7ms deadline); any main-thread work during playback
+       (timeline scrolling, meters, layout) then starved the audio
+       thread and produced constant click/dropout noise even with
+       every FX off -- the dry buffer itself measured click-free.
+       5ms keeps the monitor close to the floor while giving the
+       render thread a deadline it can actually meet. If numeric
+       hints are rejected, fall back to "interactive", then to the
+       browser default -- recording must never die here.
      - sampleRate is deliberately NOT specified: forcing a rate that
        differs from the mic/hardware rate inserts a resampler (extra
        delay + quality loss). Unset, the engine runs at the device
        rate and matches the mic; both rates are shown in diagnostics. */
   let ctx=null,lastErr=null;
   const hintAttempts=[
-    ["数値0.001（最小要求）",{latencyHint:0.001}],
+    ["数値0.005（低遅延・クリック回避）",{latencyHint:0.005}],
     ["'interactive'",{latencyHint:"interactive"}],
     ["既定（指定なし）",undefined],
   ];
@@ -1739,6 +1829,7 @@ function buildModule(ctx,id,p,offline){
     const dry=ctx.createGain();dry.gain.value=1;
     const pre=ctx.createDelay(0.5);pre.delayTime.value=p.predelay/1000;
     const conv=ctx.createConvolver();conv.normalize=true;conv.buffer=impulse(ctx,p.size);
+    nodes._impulseSize=Math.round(clamp(p.size,0.3,6)*10)/10;
     const damp=ctx.createBiquadFilter();damp.type="lowpass";damp.frequency.value=p.damping;
     /* high-pass the tail: low-frequency reverb is what pulls a
        vocal backwards and turns it to mud; the dry voice is
@@ -1795,7 +1886,7 @@ function buildModule(ctx,id,p,offline){
       const an=ctx.createAnalyser();an.fftSize=512;
       input.connect(g);g.connect(output);input.connect(an);
       const buf=new Float32Array(an.fftSize);
-      let holdUntil=0,open=false;
+      let holdUntil=0,open=true,appliedOpen=null;
       nodes.gateTimer=setInterval(()=>{
         /* RMS + peak detection with hysteresis and smooth gain
            ramps: the old peak-only detector with a 1.7ms time
@@ -1810,9 +1901,17 @@ function buildModule(ctx,id,p,offline){
         const now=ctx.currentTime;
         if(level>=thr){open=true;holdUntil=now+p.hold/1000;}
         else if(open&&level<thr*0.63&&now>=holdUntil)open=false;
-        const tc=open?Math.max(0.004,p.attack/1000*0.6)
-                     :Math.max(0.03,p.release/1000*0.5);
-        g.gain.setTargetAtTime(open?1:gMin,now,tc);
+        /* Only touch the gain when the open/closed state actually
+           flips, with time constants slow enough that the gain can
+           never amplitude-modulate the waveform: re-issuing
+           setTargetAtTime every 16ms tick with a 4ms attack made
+           threshold-hovering breaths chatter as audible clicks. */
+        if(open!==appliedOpen){
+          appliedOpen=open;
+          const tc=open?Math.max(0.008,p.attack/1000*0.6)
+                       :Math.max(0.06,p.release/1000*0.5);
+          g.gain.setTargetAtTime(open?1:gMin,now,tc);
+        }
       },16);
       nodes.gateGain=g;nodes.gateAnalyser=an;
     }else{
@@ -1845,7 +1944,17 @@ function updateModuleLive(id,mod,p){
   }else if(id==="reverb"){
     set(n.wet.gain,p.mix/100*0.62);
     set(n.pre.delayTime,p.predelay/1000);set(n.damp.frequency,p.damping);
-    n.conv.buffer=impulse(state.ctx,p.size);
+    /* Swapping a convolver buffer mid-playback clicks, and building
+       a fresh impulse is a long main-thread loop; only swap when the
+       size actually changed, after the slider settles. */
+    const sizeKey=Math.round(clamp(p.size,0.3,6)*10)/10;
+    if(n._impulseSize!==sizeKey){
+      n._impulseSize=sizeKey;
+      clearTimeout(n._impulseTimer);
+      n._impulseTimer=setTimeout(()=>{
+        try{n.conv.buffer=impulse(state.ctx,p.size);}catch(e){}
+      },160);
+    }
   }else if(id==="delay"){
     set(n.wet.gain,p.mix/100*0.72);
     set(n.dly.delayTime,p.time/1000);set(n.fb.gain,p.feedback/100);set(n.tone.frequency,p.tone);
@@ -1866,6 +1975,7 @@ function cleanupModule(m){
   if(m.nodes.lfo){try{m.nodes.lfo.stop();}catch(e){}}
   if(m.nodes.sp)m.nodes.sp.onaudioprocess=null;
   if(m.nodes.gateTimer){clearInterval(m.nodes.gateTimer);m.nodes.gateTimer=null;}
+  if(m.nodes._impulseTimer){clearTimeout(m.nodes._impulseTimer);m.nodes._impulseTimer=null;}
 }
 /* Linear dry/wet blend: the wet chain still contains the dry
    voice (reverb/delay/chorus are parallel sends with dry at unity,
@@ -1959,20 +2069,45 @@ function audible(t){
   return !t.mute&&(!anySolo||t.solo);
 }
 function stopSources(){
-  for(const s of state.sources){try{s.onended=null;s.stop();}catch(e){}try{s.disconnect();}catch(e){}}
-  state.sources=[];
-  for(const ch of state.chains){
-    try{ch.input.disconnect();}catch(e){}
-    try{ch.gain.disconnect();}catch(e){}try{if(ch.dryGain)ch.dryGain.disconnect();}catch(e){}try{if(ch.wetGain)ch.wetGain.disconnect();}catch(e){}
-    try{if(ch.dryDelay)ch.dryDelay.disconnect();}catch(e){}
-    try{if(ch.pan)ch.pan.disconnect();}catch(e){}
-    try{if(ch.analyser)ch.analyser.disconnect();}catch(e){}
-    try{if(ch.preAnalyser)ch.preAnalyser.disconnect();}catch(e){}
-    try{if(ch.fxOut)ch.fxOut.disconnect();}catch(e){}
-    for(const id in ch.modules)cleanupModule(ch.modules[id]);
-  }
-  state.chains=[];
+  /* Fade the outgoing clips out over ~25ms instead of hard-cutting
+     them at an arbitrary waveform value: every pause / seek / FX
+     toggle / loop restart used to click. The new sources start
+     30ms ahead (see play), so the fade overlaps the restart as a
+     short crossfade with no gap and no discontinuity. Node teardown
+     is deferred until the fade has finished. */
+  const oldSources=state.sources,oldChains=state.chains;
+  state.sources=[];state.chains=[];
   for(const t of state.tracks){t._nodes=null;t._modules=null;t._analyser=null;t._preAnalyser=null;t._clipGains=null;}
+  if(!oldSources.length&&!oldChains.length)return;
+  const teardown=()=>{
+    for(const s of oldSources){try{s.disconnect();}catch(e){}}
+    for(const ch of oldChains){
+      try{ch.input.disconnect();}catch(e){}
+      try{ch.gain.disconnect();}catch(e){}try{if(ch.dryGain)ch.dryGain.disconnect();}catch(e){}try{if(ch.wetGain)ch.wetGain.disconnect();}catch(e){}
+      try{if(ch.dryDelay)ch.dryDelay.disconnect();}catch(e){}
+      try{if(ch.pan)ch.pan.disconnect();}catch(e){}
+      try{if(ch.analyser)ch.analyser.disconnect();}catch(e){}
+      try{if(ch.preAnalyser)ch.preAnalyser.disconnect();}catch(e){}
+      try{if(ch.fxOut)ch.fxOut.disconnect();}catch(e){}
+      for(const id in ch.modules)cleanupModule(ch.modules[id]);
+    }
+  };
+  const ctx=state.ctx;
+  if(ctx&&oldSources.length){
+    const now=ctx.currentTime;
+    for(const ch of oldChains)
+      for(const cg of (ch.clipGains||[])){
+        try{
+          cg.node.gain.cancelScheduledValues(now);
+          cg.node.gain.setTargetAtTime(0,now,0.007);
+        }catch(e){}
+      }
+    for(const s of oldSources){try{s.onended=null;s.stop(now+0.035);}catch(e){}}
+    setTimeout(teardown,60);
+  }else{
+    for(const s of oldSources){try{s.onended=null;s.stop();}catch(e){}}
+    teardown();
+  }
 }
 function currentPos(){
   if(!state.playing||!state.ctx)return state.playhead;
@@ -1996,6 +2131,21 @@ function scheduleTrack(ctx,t,dest,fromPos,baseTime,offline){
     const cg=ctx.createGain();cg.gain.value=c.gain;
     chain.clipGains.push({node:cg,base:c.gain});
     src.connect(cg);cg.connect(chain.input);
+    /* 6ms linear edge fades on every clip: a clip that starts or
+       ends mid-waveform (trim, split, loop point, seek into the
+       middle) otherwise steps from/to silence in one sample -- a
+       click. Linear ramps are complementary, so two split halves
+       of the same take still sum to the original level. */
+    {
+      const tlStart=baseTime+Math.max(0,clipStart-fromPos)-(chain.latency||0);
+      const tlDur=Math.max(0.01,clipEnd-Math.max(fromPos,clipStart));
+      const fade=Math.min(0.006,tlDur/3);
+      const g=cg.gain;
+      g.setValueAtTime(0,tlStart);
+      g.linearRampToValueAtTime(c.gain,tlStart+fade);
+      g.setValueAtTime(c.gain,Math.max(tlStart+fade,tlStart+tlDur-fade));
+      g.linearRampToValueAtTime(0,tlStart+tlDur);
+    }
     /* Start early by the chain's lookahead latency so the voice
        emerges from the FX exactly on the timeline, aligned with
        tracks that have no FX. Live playback schedules 30ms ahead
@@ -2078,35 +2228,73 @@ function tick(){
   if(state.analyser){
     state.analyser.getByteTimeDomainData(meterData);
     let peak=0;for(let i=0;i<meterData.length;i++)peak=Math.max(peak,Math.abs(meterData[i]-128)/128);
-    $("masterMeter").style.width=Math.round(clamp(peak,0,1)*100)+"%";
+    const w=Math.round(clamp(peak,0,1)*100);
+    if(w!==tick._meterW){tick._meterW=w;$("masterMeter").style.width=w+"%";}
   }
   state.raf=requestAnimationFrame(tick);
 }
 const SCALE_JP={major:"メジャー",minor:"マイナー",majpenta:"メジャーペンタ",minpenta:"マイナーペンタ",chromatic:"クロマチック"};
-function updateTime(){
-  $("timeNow").textContent=fmt(state.playhead);
-  $("timeTotal").textContent="/ "+fmt(totalDurBase());
-  const tt=$("timeTop");if(tt)tt.textContent=fmt(state.playhead);
-  const bb=$("barBeatTop");
-  if(bb){const bs=beatSec(),bar=Math.floor(state.playhead/barSec())+1,beat=Math.floor((state.playhead%barSec())/bs)+1;
-    bb.textContent=bar+"小節 "+beat+"拍";}
-  const kt=$("btnKeyTop");
-  if(kt)kt.textContent=$("keyRoot").value+" "+(SCALE_JP[$("keyScale").value]||"");
-  const bt=$("bpmTop");
-  if(bt&&document.activeElement!==bt)bt.value=bpm();
-  const tn=$("tempoNum");if(tn)tn.textContent=bpm();
+/* Playback runs on a small audio buffer, so the per-frame UI work
+   must stay near zero: writing textContent / input values and
+   reading layout (clientWidth) on every animation frame competes
+   with the audio render thread and was a direct cause of constant
+   click/dropout noise during playback, FX on or off. Everything
+   below is cached and only touches the DOM when a value that is
+   actually visible has changed. */
+const _uiCache={};
+function _setText(id,txt){
+  if(_uiCache[id]===txt)return;_uiCache[id]=txt;
+  const el=$(id);if(el)el.textContent=txt;
 }
-function leadPx(){const sc=$("rulerScroll");return sc?Math.round(sc.clientWidth*0.42):160;}
+function updateTime(){
+  const now=fmt(state.playhead);
+  _setText("timeNow",now);
+  _setText("timeTotal","/ "+fmt(totalDurBase()));
+  _setText("timeTop",now);
+  const bs=beatSec(),bar=Math.floor(state.playhead/barSec())+1,
+        beat=Math.floor((state.playhead%barSec())/bs)+1;
+  _setText("barBeatTop",bar+"小節 "+beat+"拍");
+  _setText("btnKeyTop",$("keyRoot").value+" "+(SCALE_JP[$("keyScale").value]||""));
+  const bt=$("bpmTop");
+  if(bt&&document.activeElement!==bt&&bt.value!=String(bpm()))bt.value=bpm();
+  _setText("tempoNum",String(bpm()));
+}
+let _leadPxCache=null,_playheadEls=null,_scrollEls=null;
+let _lastScrollLeft=-1,_progScrollVal=0,_progScrollAt=0;
+window.addEventListener("resize",()=>{_leadPxCache=null;});
+function leadPx(){
+  if(_leadPxCache!==null)return _leadPxCache;
+  const sc=$("rulerScroll");
+  const w=sc?sc.clientWidth:0;
+  if(!w)return 160; /* not laid out yet: do not cache a bogus width */
+  _leadPxCache=Math.round(w*0.42);
+  return _leadPxCache;
+}
 function trailPx(){const sc=$("rulerScroll");return sc?Math.max(80,sc.clientWidth-leadPx()):220;}
 function contentW(){return Math.round(leadPx()+totalDur()*state.pxPerSec+trailPx());}
+function playheadEls(){
+  if(!_playheadEls||!_playheadEls.length||!_playheadEls[0].isConnected)
+    _playheadEls=[...document.querySelectorAll(".playhead")];
+  return _playheadEls;
+}
+function scrollEls(){
+  if(!_scrollEls||_scrollEls.length<2||!_scrollEls[1].isConnected)
+    _scrollEls=[$("rulerScroll"),...document.querySelectorAll(".track-scroll")];
+  return _scrollEls;
+}
 function updatePlayheads(){
-  const x=leadPx()+state.playhead*state.pxPerSec;
-  document.querySelectorAll(".playhead").forEach(el=>{el.style.left=x+"px";});
+  const x=Math.round(leadPx()+state.playhead*state.pxPerSec);
+  const els=playheadEls();
+  if(x===updatePlayheads._x&&els===updatePlayheads._els)return;
+  updatePlayheads._x=x;updatePlayheads._els=els;
+  for(const el of els)el.style.left=x+"px";
 }
 function setScrollLeft(v){
+  v=Math.max(0,Math.round(v));
+  if(Math.abs(v-_lastScrollLeft)<1)return;
+  _lastScrollLeft=v;_progScrollVal=v;_progScrollAt=Date.now();
   syncing=true;
-  const all=[$("rulerScroll"),...document.querySelectorAll(".track-scroll")];
-  for(const el of all)el.scrollLeft=v;
+  for(const el of scrollEls())el.scrollLeft=v;
   syncing=false;
 }
 
@@ -2243,7 +2431,7 @@ function renderTracks(){
       wrapEl.append(lab,input);
       return {wrapEl,input};
     };
-    const volMini=mkMini("音量",0,150,Math.round(t.vol*100),"音量",v=>{
+    const volMini=mkMini("音量",0,300,Math.round(t.vol*100),"音量",v=>{
       t.vol=v/100;updateLive(t);if(state.selectedId===t.id)syncInspector();
     });
     volMini.input.classList.add("head-vol");
@@ -2360,10 +2548,17 @@ let syncing=false;
 function syncScrolls(){
   const all=[$("rulerScroll"),...document.querySelectorAll(".track-scroll")];
   const cur=$("rulerScroll").scrollLeft;
+  _lastScrollLeft=cur;
   for(const el of all){
     el.scrollLeft=cur;
     el.onscroll=()=>{
-      if(syncing)return;syncing=true;
+      if(syncing)return;
+      /* Scroll events fire asynchronously, after setScrollLeft has
+         already reset `syncing`: without this guard every playback
+         frame echoed through N scroll handlers x N writes. */
+      if(Math.abs(el.scrollLeft-_progScrollVal)<1.5&&Date.now()-_progScrollAt<150)return;
+      _lastScrollLeft=el.scrollLeft;
+      syncing=true;
       for(const o of all)if(o!==el)o.scrollLeft=el.scrollLeft;
       syncing=false;
       // swipe moves time: playhead (fixed near centre) + clock follow
@@ -2884,8 +3079,14 @@ function analyserPeak(an){
   for(let i=0;i<meterBuf.length;i++)peak=Math.max(peak,Math.abs(meterBuf[i]-128)/128);
   return clamp(peak,0,1);
 }
-/* fader travel <-> gain: dB scale, 0dB at ~76% height, top +3.5dB (x1.5) */
-const FADER_TOP_DB=20*Math.log10(1.5);
+/* Fader travel <-> gain: dB scale, top +9.5dB (x3.0). The old
+   +3.5dB (x1.5) ceiling left quiet takes stuck too quiet even with
+   every slider at maximum. x3 is safe to offer because the master
+   (and monitor) ceiling soft-limits peaks below 0dBFS instead of
+   hard-clipping, and export still scales a hot mix down linearly.
+   Track / master / clip / monitor sliders all share this cap. */
+const VOL_MAX=3;
+const FADER_TOP_DB=20*Math.log10(VOL_MAX);
 function gainToFaderPos(g){
   if(!(g>0))return 0;
   const db=clamp(20*Math.log10(g),-60,FADER_TOP_DB);
@@ -2909,7 +3110,7 @@ function fmtPan(pan){
 function makeFader(get,set,aria,color){
   const el=document.createElement("div");el.className="fader";
   el.setAttribute("role","slider");el.setAttribute("aria-label",aria);
-  el.setAttribute("aria-valuemin","-60");el.setAttribute("aria-valuemax","4");
+  el.setAttribute("aria-valuemin","-60");el.setAttribute("aria-valuemax","10");
   el.tabIndex=0;
   const track=document.createElement("div");track.className="fader-track";
   const fill=document.createElement("div");fill.className="fader-fill";
@@ -2949,7 +3150,7 @@ function makeFader(get,set,aria,color){
   });
   el.addEventListener("keydown",e=>{
     const step=e.key==="ArrowUp"?1.06:e.key==="ArrowDown"?1/1.06:0;
-    if(step){e.preventDefault();set(clamp(get()*step,0,1.5));paint();}
+    if(step){e.preventDefault();set(clamp(get()*step,0,VOL_MAX));paint();}
   });
   el._paint=paint;
   return el;
@@ -3001,9 +3202,9 @@ function makePanKnob(get,set,aria){
 }
 function faderScale(){
   const sc=document.createElement("div");sc.className="fader-scale";
-  for(const db of [3.5,0,-6,-12,-24]){
+  for(const db of [9.5,0,-6,-12,-24]){
     const sp=document.createElement("span");
-    sp.textContent=db===3.5?"+3.5":String(db);
+    sp.textContent=db===9.5?"+9.5":String(db);
     sp.style.bottom="calc(8px + (100% - 16px) * "+gainToFaderPos(Math.pow(10,db/20))+")";
     sc.appendChild(sp);
   }
@@ -3108,9 +3309,10 @@ function renderMixer(){
 }
 function startMixerMeters(){
   stopSheetMeters();
+  let frame=0;
   const loop=()=>{
     if(!$("sheetMixer").classList.contains("open"))return;
-    document.querySelectorAll(".mix-meter").forEach(m=>{
+    if((frame++&1)===0)document.querySelectorAll(".mix-meter").forEach(m=>{
       const fill=m.querySelector("i");if(!fill)return;
       let peak=0;
       if(m.dataset.trackId==="__master")peak=analyserPeak(state.analyser);
@@ -3118,7 +3320,8 @@ function startMixerMeters(){
         const t=state.tracks.find(x=>x.id===m.dataset.trackId);
         peak=t?analyserPeak(t._analyser):0;
       }
-      fill.style.height=Math.round(peak*100)+"%";
+      const h=Math.round(peak*100)+"%";
+      if(fill._h!==h){fill._h=h;fill.style.height=h;}
     });
     sheetMeterRaf=requestAnimationFrame(loop);
   };
@@ -3197,10 +3400,13 @@ function syncFxKnobs(t,id){
 }
 function startFxMeter(t,id){
   stopSheetMeters();
+  let frame=0;
   const loop=()=>{
     if(!$("sheetFxDetail").classList.contains("open"))return;
+    if((frame++&1)===1){sheetMeterRaf=requestAnimationFrame(loop);return;}
     const fill=$("fxMeterFill");
-    if(fill)fill.style.width=Math.round(analyserPeak(state.analyser)*100)+"%";
+    if(fill){const w=Math.round(analyserPeak(state.analyser)*100)+"%";
+      if(fill._w!==w){fill._w=w;fill.style.width=w;}}
     const gr=$("fxGr");
     if(gr){
       let txt="";
@@ -3721,13 +3927,24 @@ function psolaSegments(buffer,analysis,corrections,shift,whole){
       while(mi<marks.length-1&&Math.abs(marks[mi+1]-t)<Math.abs(marks[mi]-t))mi++;
       const srcMark=marks[mi];
       const half=Math.max(16,Math.round(T*clamp(1/ratio,1,1.5)));
-      const tRound=Math.round(t);
-      for(let i=-half;i<half;i++){
-        const oIdx=tRound+i-synStart,sIdx=srcMark+i;
-        if(oIdx<0||oIdx>=segLen||sIdx<0||sIdx>=len)continue;
-        const w=0.5-0.5*Math.cos(2*Math.PI*(i+half)/(2*half));
+      /* Place the grain at the exact fractional synthesis time and
+         interpolate the source sample: rounding each grain centre
+         to a whole sample jittered the overlap-add phase from grain
+         to grain, which measured as small excess clicks / roughness
+         at note transitions (worst in whole-clip pitch shift). */
+      const o0=Math.max(0,Math.ceil(t-half)-synStart);
+      const o1=Math.min(segLen-1,Math.floor(t+half)-synStart);
+      for(let oIdx=o0;oIdx<=o1;oIdx++){
+        const off=(oIdx+synStart)-t;
+        const srcPos=srcMark+off;
+        const s0=Math.floor(srcPos),frac=srcPos-s0;
+        if(s0<0||s0+1>=len)continue;
+        const w=0.5-0.5*Math.cos(2*Math.PI*(off+half)/(2*half));
         wsum[oIdx]+=w;
-        for(let c=0;c<nCh;c++)wet[c][oIdx]+=srcCh[c][sIdx]*w;
+        for(let c=0;c<nCh;c++){
+          const ch=srcCh[c];
+          wet[c][oIdx]+=(ch[s0]+(ch[s0+1]-ch[s0])*frac)*w;
+        }
       }
       t+=T/ratio;
     }
@@ -4212,7 +4429,7 @@ async function decodeBase64Audio(ctx,b64){
 }
 function migrateV1Track(td,buffer){
   const t=newTrack(td.name,"audio");
-  Object.assign(t,{vol:td.vol??1,pan:td.pan??0,mute:!!td.mute,solo:!!td.solo});
+  Object.assign(t,{vol:clamp(td.vol??1,0,3),pan:td.pan??0,mute:!!td.mute,solo:!!td.solo});
   if(buffer){
     const c=addClip(t,td.name,buffer,td.offset||0);
     c.trimS=td.trimS||0;c.trimE=td.trimE||0;
@@ -4237,7 +4454,7 @@ async function loadProject(file){
     $("bpm").value=data.bpm||120;
     if(data.key)$("keyRoot").value=data.key;
     if(data.scale)$("keyScale").value=data.scale;
-    state.masterVol=data.masterVol??1;state.masterPan=clamp(data.masterPan||0,-1,1);
+    state.masterVol=clamp(data.masterVol??1,0,3);state.masterPan=clamp(data.masterPan||0,-1,1);
     applyMasterPan();
     state.lyrics=typeof data.lyrics==="string"?data.lyrics:"";
     state.beatsPerBar=[2,3,4,6].includes(data.beatsPerBar)?data.beatsPerBar:4;
@@ -4247,7 +4464,7 @@ async function loadProject(file){
        old +6dB input default + forced normalize that roughened takes;
        reset both once. Re-raising them afterwards persists (audioCleanV). */
     const cleanV=data.audioCleanV>=1;
-    state.inputGainDb=cleanV?clamp(data.inputGainDb??0,-12,24):0;state.monitorVol=clamp(data.monitorVol??1,0,1.5);
+    state.inputGainDb=cleanV?clamp(data.inputGainDb??0,-12,24):0;state.monitorVol=clamp(data.monitorVol??1,0,3);
     state.normalizeRec=cleanV?data.normalizeRec===true:false;state.monitorMode=["off","dry","fx"].includes(data.monitorMode)?data.monitorMode:(data.monitorFx?"fx":"dry");syncRecSettingsUI();
     $("masterVol").value=Math.round(state.masterVol*100);
     if(state.master)state.master.gain.value=state.masterVol;
@@ -4261,7 +4478,7 @@ async function loadProject(file){
       }
       for(const td of data.tracks){
         const t=newTrack(td.name,td.kind==="vocal"?"vocal":"audio");
-        Object.assign(t,{vol:td.vol??1,pan:td.pan??0,mute:!!td.mute,solo:!!td.solo,voice:td.voice||0,
+        Object.assign(t,{vol:clamp(td.vol??1,0,3),pan:td.pan??0,mute:!!td.mute,solo:!!td.solo,voice:td.voice||0,
           fxBlend:clamp(td.fxBlend??100,0,100),fxOutDb:clamp(td.fxOutDb||0,-12,12),presetName:td.presetName||""});
         t.height=clamp(td.height||98,56,220);
         t.colorIdx=(typeof td.colorIdx==="number")?td.colorIdx%COLORS.length:state.tracks.length%COLORS.length;
@@ -4272,7 +4489,7 @@ async function loadProject(file){
           const buf=decoded[cd.buffer];
           if(!buf)continue;
           const c=addClip(t,cd.name,buf,cd.offset||0);
-          c.trimS=cd.trimS||0;c.trimE=cd.trimE||0;c.gain=cd.gain??1;c.muted=!!cd.muted;
+          c.trimS=cd.trimS||0;c.trimE=cd.trimE||0;c.gain=clamp(cd.gain??1,0,3);c.muted=!!cd.muted;
         }
         state.tracks.push(t);
       }
@@ -4464,7 +4681,7 @@ function syncRecSettingsUI(){
     nb.textContent=state.normalizeRec?"録音後ノーマライズ ON":"録音後ノーマライズ OFF";}
 }
 function setMonitorVol(v){
-  state.monitorVol=clamp(v,0,1.5);
+  state.monitorVol=clamp(v,0,3);
   syncRecSettingsUI();
   if(rec.monitorOut&&state.ctx&&rec.monitorOn)
     rec.monitorOut.gain.setTargetAtTime(state.monitorVol,state.ctx.currentTime,0.02);
@@ -4495,7 +4712,13 @@ function buildMonitor(){
   const ctx=state.ctx,t=rec.track;
   rec.monitorOut=ctx.createGain();
   rec.monitorOut.gain.value=rec.monitorOn?state.monitorVol:0;
-  rec.monitorOut.connect(ctx.destination); // direct out: lowest latency, not recorded
+  /* Zero-latency soft ceiling on the monitor output (identity below
+     -1.4dB, no oversampling delay): monitor volume can now go to
+     x3 (+9.5dB) without hard-clipping at the destination, and the
+     dry path stays a plain gain chain with no added latency. */
+  rec.monitorCeiling=buildCeiling(ctx);
+  rec.monitorOut.connect(rec.monitorCeiling);
+  rec.monitorCeiling.connect(ctx.destination); // direct out: lowest latency, not recorded
   updateMonitorDiag();
   if(state.monitorMode!=="fx"){
     if(Math.abs(t.pan||0)>0.01){
@@ -4545,10 +4768,8 @@ function buildMonitor(){
      dropped the FX monitor 3dB at centre vs the dry monitor), plus
      the transparent ceiling so FX boosts cannot hard-clip. */
   rec.monitorPanStage=buildPanStage(ctx,t.pan,"power");
-  rec.monitorCeiling=buildCeiling(ctx);
   rec.monitorFxOut.connect(rec.monitorPanStage.input);
-  rec.monitorPanStage.output.connect(rec.monitorCeiling);
-  rec.monitorCeiling.connect(rec.monitorOut);
+  rec.monitorPanStage.output.connect(rec.monitorOut);
   rec.inputGain.connect(rec.monitorIn);
 }
 function rebuildMonitor(){if(rec.active)buildMonitor();}
@@ -5602,14 +5823,14 @@ async function applyRecord(rec){
   $("bpm").value=rec.bpm||120;
   if(rec.key)$("keyRoot").value=rec.key;
   if(rec.scale)$("keyScale").value=rec.scale;
-  state.masterVol=rec.masterVol??1;state.masterPan=clamp(rec.masterPan||0,-1,1);
+  state.masterVol=clamp(rec.masterVol??1,0,3);state.masterPan=clamp(rec.masterPan||0,-1,1);
   applyMasterPan();
   state.lyrics=typeof rec.lyrics==="string"?rec.lyrics:"";
   state.beatsPerBar=[2,3,4,6].includes(rec.beatsPerBar)?rec.beatsPerBar:4;
   state.countInBars=[0,1,2].includes(rec.countInBars)?rec.countInBars:0;
   state.metroVol=clamp(rec.metroVol??0.7,0,1);
   const cleanV=rec.audioCleanV>=1; /* see loadProject: one-time reset of old +6dB/normalize */
-  state.inputGainDb=cleanV?clamp(rec.inputGainDb??0,-12,24):0;state.monitorVol=clamp(rec.monitorVol??1,0,1.5);
+  state.inputGainDb=cleanV?clamp(rec.inputGainDb??0,-12,24):0;state.monitorVol=clamp(rec.monitorVol??1,0,3);
   state.normalizeRec=cleanV?rec.normalizeRec===true:false;state.monitorMode=["off","dry","fx"].includes(rec.monitorMode)?rec.monitorMode:(rec.monitorFx?"fx":"dry");syncRecSettingsUI();
   $("masterVol").value=Math.round(state.masterVol*100);
   if(state.master)state.master.gain.value=state.masterVol;
@@ -5632,7 +5853,7 @@ async function applyRecord(rec){
   state.tracks=[];
   for(const td of rec.tracks||[]){
     const t=newTrack(td.name,td.kind==="vocal"?"vocal":"audio");
-    Object.assign(t,{vol:td.vol??1,pan:td.pan??0,mute:!!td.mute,solo:!!td.solo,voice:td.voice||0,
+    Object.assign(t,{vol:clamp(td.vol??1,0,3),pan:td.pan??0,mute:!!td.mute,solo:!!td.solo,voice:td.voice||0,
       fxBlend:clamp(td.fxBlend??100,0,100),fxOutDb:clamp(td.fxOutDb||0,-12,12),presetName:td.presetName||""});
     t.height=clamp(td.height||98,56,220);
     t.colorIdx=(typeof td.colorIdx==="number")?td.colorIdx%COLORS.length:state.tracks.length%COLORS.length;
@@ -5642,7 +5863,7 @@ async function applyRecord(rec){
       const buf=decoded.get(cd.blobId);
       if(!buf)continue;
       const c=addClip(t,cd.name,buf,cd.offset||0);
-      c.trimS=cd.trimS||0;c.trimE=cd.trimE||0;c.gain=cd.gain??1;c.muted=!!cd.muted;
+      c.trimS=cd.trimS||0;c.trimE=cd.trimE||0;c.gain=clamp(cd.gain??1,0,3);c.muted=!!cd.muted;
     }
     t.color=COLORS[t.colorIdx];
     state.tracks.push(t);
@@ -6169,8 +6390,10 @@ function syncFxPresetUI(){
 let fxCompareRaf=0;
 function startFxCompareMeters(){
   cancelAnimationFrame(fxCompareRaf);
+  let frame=0;
   const loop=()=>{
     if(!$("sheetFxPreset").classList.contains("open"))return;
+    if((frame++&1)===1){fxCompareRaf=requestAnimationFrame(loop);return;}
     const t=sel();
     const show=(fillId,dbId,an)=>{
       const peak=analyserPeak(an);
@@ -6190,10 +6413,15 @@ function openFxPreset(){
   startFxCompareMeters();
 }
 const AUTOPITCH_MODES=[
-  {name:"ソフト",speed:35,hum:65},
-  {name:"ナチュラル",speed:42,hum:60},
-  {name:"しっかり",speed:75,hum:20},
+  {name:"ライブ感",speed:25,hum:80,amt:40},
+  {name:"ソフト",speed:35,hum:65,amt:50},
+  {name:"ナチュラル",speed:42,hum:60,amt:55},
+  {name:"標準",speed:60,hum:40,amt:70},
+  {name:"しっかり",speed:75,hum:20,amt:85},
   {name:"ケロケロ",speed:100,hum:0,amt:100},
+  /* robot: hard tune + lowered formant (applied to the Formant
+     module too, so the voice actually changes character) */
+  {name:"ロボット",speed:98,hum:0,amt:100,formant:{shift:-20,mix:60}},
 ];
 function syncAutoPitchUI(){
   const t=sel();
@@ -6221,8 +6449,13 @@ function syncAutoPitchUI(){
       const pm=tt.proc.modules.pitch;
       pm.on=true;pm.p.speed=mode.speed;pm.p.hum=mode.hum;
       if(mode.amt!==undefined)pm.p.amt=mode.amt;
+      if(mode.formant){
+        const fm=tt.proc.modules.formant;
+        fm.on=true;fm.p.shift=mode.formant.shift;fm.p.mix=mode.formant.mix;
+      }
       schedulePitch(tt);renderTracks();renderProcRack();syncAutoPitchUI();
-      toast("AutoPitch「"+mode.name+"」を適用しました（Retune "+mode.speed+" / Humanize "+mode.hum+"）。");
+      restartIfPlaying();
+      toast("AutoPitch「"+mode.name+"」を適用しました（補正量 "+pm.p.amt+"% / Retune "+mode.speed+" / Humanize "+mode.hum+(mode.formant?" / フォルマント "+mode.formant.shift:"")+"）。");
     };
     modes.appendChild(b);
   }
