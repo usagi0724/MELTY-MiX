@@ -685,7 +685,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <p class="note">保存したプリセットはこの一覧に追加され、JSONファイルとしても書き出されます。プロジェクト保存にも現在のFX設定がトラックごとに含まれます。</p>
   </div>
   <div id="procRack"></div>
-  <p class="note">Pitch Correctionは品質のためクリップへ直接適用する方式ですが、順番は本当に効きます：Pitchより前に置いたFXは先にクリップへ焼き込んでから補正し、後ろのFXは補正後の音にリアルタイムでかかります（前のFXを変えると再解析が走ります）。音程が合っている部分と子音・ブレスは元の録音のまま素通しし、補正前後で音量も合わせます。OFFで元の音に戻ります。キー／スケールは「設定」の値を使います。</p>
+  <p class="note">Pitch Correctionは品質のためクリップへ直接適用する方式ですが、順番は本当に効きます：Pitchより前に置いたFXは先にクリップへ焼き込んでから補正し、後ろのFXは補正後の音にリアルタイムでかかります（前のFXを変えると再解析が走ります）。補正は元のタイミングのまま（遅れなし）で、子音・ブレス・音程を確実に読めない部分は元の録音のまま素通しします。ケロケロはRetune最速＋Humanize 0で音程を階段状に吸着させ、ナチュラル系はしゃくりとビブラートを残します。OFFで元の音に戻ります。キー／スケールは「設定」の値を使います。</p>
 
   <h3>ボイスチェンジャー</h3>
   <div class="ctl"><div class="lab"><span>音程（再生速度も変化）</span><output id="oVoice"></output></div>
@@ -842,7 +842,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
         <li>WAV書き出し（FX込み）、プロジェクトのファイル保存／読込（バックアップ用）</li>
       </ul></div>
       <div class="col mid"><h4>⚠️ 簡易版になること</h4><ul>
-        <li>Pitch Correction：本家Antaresのアルゴリズムではなく、音程解析＋補正の簡易版。単音ボーカル向けで、ケロケロ感は出せますが品質は本家に劣ります。音程が合っている部分は元の音のまま残します。解析に数秒かかる場合があります</li>
+        <li>Pitch Correction：本家Antaresのアルゴリズムではなく、音程解析＋PSOLA補正の自前実装。単音ボーカル向けです。タイミングは元の録音と一致させ、子音・ブレスは素通しします。ケロケロ（補正量100・Retune最速・Humanize 0）ではビブラートやしゃくりを平坦化して階段状に吸着します。解析に数秒かかる場合があります</li>
         <li>Formant / De-Esser / Noise Gate：ブラウザ標準機能での近似処理です（実際に音は変わりますが、専用プラグインとは仕上がりが異なります）</li>
         <li>動画からの音声抽出：MP4/MOVは形式によって取り込めない場合があります</li>
         <li>モニター遅延：有線でもブラウザとiPhoneの入力＋出力バッファ分は残り、ゼロにはできません（環境診断にbaseLatency／outputLatency／推定合計を大きく表示。録音開始時の値も記録されます）。録音クリップは遅延分を自動補正して伴奏に合わせますが、気になる場合はクリップをドラッグで微調整できます</li>
@@ -914,7 +914,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
   <div class="fx-compare"><span>FX前</span><div class="fx-meter"><i id="fxPreFill"></i></div><span id="fxPreDb">−∞ dB</span></div>
   <div class="fx-compare"><span>FX後</span><div class="fx-meter"><i id="fxPostFill"></i></div><span id="fxPostDb">−∞ dB</span></div>
   <button class="bypass-btn" id="btnFxBypass" aria-pressed="false">長押しで素の音（バイパス比較）</button>
-  <p class="note">FXを全部OFFにすると経路を通らない完全バイパス（素の音のまま）になります。FX・プリセット・パンは、ON/OFFや左右位置で音量が跳ねたり落ちたりしないよう実測で合わせています（パンは定電力、リバーブ等はドライを減らさない並列ミックス、ピークが割れる直前だけ柔らかく抑える天井付き）。メーターは再生中のFX前／FX後の実際のレベル。Pitch Correctionは録音後適用のためブレンド・バイパス対象外です。細かい調整は「FX詳細設定」から。</p>
+  <p class="note">FXを全部OFFにすると経路を通らない完全バイパス（素の音のまま）になります。FX・プリセット・パンは、ON/OFFや左右位置で音量が跳ねたり落ちたりしないよう合わせています（パンは定電力、リバーブ等はドライを減らさない並列ミックス、ピークが割れる直前だけ柔らかく抑える天井付き）。コンプ等の先読み遅延は再生開始を早めて補償するので、FXを付けても声は伴奏に対して遅れません。メーターは再生中のFX前／FX後の実際のレベル。Pitch Correctionは録音後適用のためブレンド・バイパス対象外です。細かい調整は「FX詳細設定」から。</p>
   <div class="btn-row"><button class="small-btn primary" id="btnFxDetailOpen">FX詳細設定（10種）</button></div>
 </section>
 
@@ -1035,7 +1035,7 @@ function toast(msg,ms){const el=$("toast");el.textContent=msg;el.classList.add("
    permission state) and distinguish errors by name instead of
    blaming the user's settings. On a plain HTTPS page opened
    directly (e.g. GitHub Pages index.html in Safari) both work. */
-const APP_VERSION="2026-12-24 lowlat1";
+const APP_VERSION="2026-12-24 tune2";
 const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）",
   micAttempts:"未試行",capturePath:"未開始",recStage:"待機中",micRate:0,micLabel:"",
   monitorInfo:"未起動（再生／REC後に表示）",monitorOk:null,
@@ -1156,7 +1156,7 @@ const PROC_DEFS=[
    {k:"reso",label:"レゾナンス",min:0.5,max:8,step:0.1,def:1.4,unit:"Q"},
    {k:"mix",label:"ミックス",min:0,max:100,step:1,def:45,unit:"%"}]},
  {id:"eq",name:"EQ",jp:"3バンド イコライザー",params:[
-   {k:"low",label:"低域 120Hz",min:-15,max:15,step:0.5,def:0,unit:"dB"},
+   {k:"low",label:"低域 180Hz",min:-15,max:15,step:0.5,def:0,unit:"dB"},
    {k:"midFreq",label:"中域 周波数",min:200,max:4000,step:10,def:1000,unit:"Hz"},
    {k:"mid",label:"中域 ゲイン",min:-15,max:15,step:0.5,def:0,unit:"dB"},
    {k:"high",label:"高域 6kHz",min:-15,max:15,step:0.5,def:0,unit:"dB"}]},
@@ -1233,31 +1233,52 @@ function presetProc(order,mods){
   }
   return proc;
 }
+/* Preset voicing: the voice stays in front. Low-mid mud is cut,
+   presence (2.5-3.2kHz) carries the vocal, reverb/delay are dark,
+   high-passed and pre-delayed so the tail sits behind the dry
+   voice instead of pulling it back, and nothing in a vocal preset
+   doubles the voice (no chorus outside lo-fi -- a chorus wet is
+   literally a second, detuned copy of the singer). Gate range is
+   gentle so word endings and breaths are not chopped. */
 const BUILTIN_PRESETS=[
- {name:"ナチュラル（自然に整える）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
-   gate:{p:{threshold:-52,range:12}},pitch:{p:{amt:50,speed:40,hum:60}},
-   eq:{p:{low:-1,mid:0,high:1.5}},comp:{p:{threshold:-18,ratio:2.5,makeup:0}},
-   deesser:{p:{freq:6000,threshold:-28,ratio:3}},reverb:{p:{mix:14,size:1.8}}})},
- {name:"ケロケロ（強めAuto-Tune）",outDb:-1,proc:presetProc(CHAIN_ORDER,{
-   gate:{p:{threshold:-50,range:14}},pitch:{p:{amt:100,speed:100,hum:0}},
-   formant:{p:{shift:15,mix:50}},eq:{p:{low:-2,high:2}},
-   comp:{p:{threshold:-16,ratio:4,makeup:0}},deesser:{p:{threshold:-26,ratio:4}},
-   chorus:{p:{mix:16,rate:0.8,depth:5}},delay:{p:{mix:12,time:375,feedback:30}},
-   reverb:{p:{mix:22,size:2.4}}})},
- {name:"バラード（しっとり）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
-   gate:{p:{threshold:-54,range:12}},pitch:{p:{amt:65,speed:45,hum:55}},
-   eq:{p:{low:1,mid:0,high:1.5}},comp:{p:{threshold:-20,ratio:3,attack:25,makeup:0}},
-   deesser:{p:{threshold:-30,ratio:3}},delay:{p:{mix:10,time:450,feedback:32}},
-   reverb:{p:{mix:30,size:3.4,predelay:40,damping:6500}}})},
+ {name:"ナチュラル（自然に整える）",outDb:-0.3,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-52,range:10,attack:5,hold:150,release:180}},
+   pitch:{p:{amt:55,speed:42,hum:60}},
+   eq:{p:{low:-2.5,midFreq:320,mid:-1.5,high:2}},
+   comp:{p:{threshold:-18,ratio:2.5,attack:18,release:160,makeup:0}},
+   deesser:{p:{freq:6500,threshold:-30,ratio:2.5}},
+   reverb:{p:{mix:9,size:1.6,predelay:45,damping:6000}}})},
+ {name:"ケロケロ（強めAuto-Tune）",outDb:-0.8,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-50,range:12,attack:5,hold:150,release:180}},
+   pitch:{p:{amt:100,speed:100,hum:0}},
+   formant:{p:{shift:10,mix:40}},
+   eq:{p:{low:-3,midFreq:3000,mid:1.5,high:2.5}},
+   comp:{p:{threshold:-16,ratio:3.5,attack:8,release:140,makeup:0}},
+   deesser:{p:{freq:6500,threshold:-28,ratio:3}},
+   delay:{p:{mix:8,time:375,feedback:25,tone:4500}},
+   reverb:{p:{mix:12,size:1.9,predelay:50,damping:5500}}})},
+ {name:"バラード（しっとり）",outDb:-0.3,proc:presetProc(CHAIN_ORDER,{
+   gate:{p:{threshold:-54,range:10,attack:5,hold:180,release:220}},
+   pitch:{p:{amt:65,speed:45,hum:55}},
+   eq:{p:{low:-1.5,midFreq:2500,mid:1,high:2}},
+   comp:{p:{threshold:-20,ratio:2.5,attack:25,release:220,makeup:0}},
+   deesser:{p:{freq:6500,threshold:-32,ratio:2.5}},
+   delay:{p:{mix:7,time:450,feedback:28,tone:4000}},
+   reverb:{p:{mix:20,size:3.0,predelay:60,damping:5000}}})},
  {name:"クリア（抜けのいい声）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
-   gate:{p:{threshold:-48,range:16}},pitch:{p:{amt:70,speed:60,hum:40}},
-   eq:{p:{low:-2,midFreq:2500,mid:1.5,high:3}},comp:{p:{threshold:-15,ratio:3.5,makeup:0}},
-   deesser:{p:{freq:7000,threshold:-24,ratio:4}},reverb:{p:{mix:10,size:1.5}}})},
- {name:"ローファイ（歪み＋揺れ）",outDb:-1.5,proc:presetProc(CHAIN_ORDER,{
-   pitch:{p:{amt:80,speed:80,hum:15}},formant:{p:{shift:-20,mix:55}},
-   eq:{p:{low:2,high:-4}},comp:{p:{threshold:-14,ratio:5,makeup:0}},
-   dist:{p:{drive:45,tone:3500,mix:60}},chorus:{p:{mix:30,rate:0.6,depth:9}},
-   reverb:{p:{mix:18,size:2.0,damping:4500}}})},
+   gate:{p:{threshold:-48,range:12,attack:5,hold:150,release:180}},
+   pitch:{p:{amt:70,speed:60,hum:40}},
+   eq:{p:{low:-3.5,midFreq:3200,mid:2,high:3}},
+   comp:{p:{threshold:-15,ratio:3,attack:12,release:150,makeup:0}},
+   deesser:{p:{freq:7000,threshold:-27,ratio:3.5}},
+   reverb:{p:{mix:7,size:1.4,predelay:40,damping:7000}}})},
+ {name:"ローファイ（歪み＋揺れ）",outDb:-1.2,proc:presetProc(CHAIN_ORDER,{
+   pitch:{p:{amt:80,speed:80,hum:15}},formant:{p:{shift:-18,mix:50}},
+   eq:{p:{low:1,midFreq:800,mid:1,high:-5}},
+   comp:{p:{threshold:-14,ratio:4,attack:6,release:140,makeup:0}},
+   dist:{p:{drive:40,tone:3200,mix:55}},
+   chorus:{p:{mix:18,rate:0.6,depth:6,feedback:5}},
+   reverb:{p:{mix:12,size:1.8,predelay:35,damping:3800}}})},
  {name:"すべてOFF（素の声）",outDb:0,proc:defaultProc()},
 ];
 
@@ -1520,8 +1541,14 @@ function measureCompLatency(){
     }).catch(()=>{});
   }catch(e){}
 }
+/* WaveShaper oversampling (distortion) also delays its wet path by
+   its resampling filters; the module delays its dry path by the
+   same amount so the parallel mix does not comb-filter. */
+const DIST_LATENCY_SEC=0.0007;
 function moduleLatencySec(id){
-  return (id==="comp"||id==="deesser")?compLatencySec:0;
+  if(id==="comp"||id==="deesser")return compLatencySec;
+  if(id==="dist")return DIST_LATENCY_SEC;
+  return 0;
 }
 function applyMasterPan(){
   if(!state.ctx||!state.masterPanStage)return;
@@ -1646,8 +1673,8 @@ function compAutoMakeupDb(p){
 }
 
 function formantAmount(p){return clamp(Math.abs(p.shift)/25,0,1)*(p.mix/100);}
-function formantGains(p){const a=formantAmount(p);return [3.2,2.6,1.8].map(g=>g*a);}
-function formantTrim(p){return dbToGain(-1.1*formantAmount(p));}
+function formantGains(p){const a=formantAmount(p);return [2.6,2.1,1.5].map(g=>g*a);}
+function formantTrim(p){return dbToGain(-0.9*formantAmount(p));}
 function deesserTrim(p){
   return dbToGain(-clamp(-p.threshold*(1-1/Math.max(1,p.ratio))*0.08,0,3));
 }
@@ -1676,15 +1703,18 @@ function buildModule(ctx,id,p,offline){
     head.connect(trim);trim.connect(output);
     nodes.trim=trim;nodes.baseFreqs=freqs;
   }else if(id==="eq"){
-    const low=ctx.createBiquadFilter();low.type="lowshelf";low.frequency.value=120;low.gain.value=p.low;
-    const mid=ctx.createBiquadFilter();mid.type="peaking";mid.frequency.value=p.midFreq;mid.Q.value=1;mid.gain.value=p.mid;
+    /* gentle 75Hz high-pass first: room rumble and handling noise
+       only eat headroom and muddy the low shelf's job */
+    const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=75;hp.Q.value=0.7071;
+    const low=ctx.createBiquadFilter();low.type="lowshelf";low.frequency.value=180;low.gain.value=p.low;
+    const mid=ctx.createBiquadFilter();mid.type="peaking";mid.frequency.value=p.midFreq;mid.Q.value=0.9;mid.gain.value=p.mid;
     const high=ctx.createBiquadFilter();high.type="highshelf";high.frequency.value=6000;high.gain.value=p.high;
-    input.connect(low);low.connect(mid);mid.connect(high);high.connect(output);
-    nodes.low=low;nodes.mid=mid;nodes.high=high;
+    input.connect(hp);hp.connect(low);low.connect(mid);mid.connect(high);high.connect(output);
+    nodes.hp=hp;nodes.low=low;nodes.mid=mid;nodes.high=high;
   }else if(id==="comp"){
     const comp=ctx.createDynamicsCompressor();
     comp.threshold.value=p.threshold;comp.ratio.value=p.ratio;
-    comp.attack.value=p.attack/1000;comp.release.value=p.release/1000;comp.knee.value=6;
+    comp.attack.value=p.attack/1000;comp.release.value=p.release/1000;comp.knee.value=12;
     const makeup=ctx.createGain();makeup.gain.value=dbToGain(p.makeup+compAutoMakeupDb(p));
     input.connect(comp);comp.connect(makeup);makeup.connect(output);
     nodes.comp=comp;nodes.makeup=makeup;
@@ -1693,7 +1723,7 @@ function buildModule(ctx,id,p,offline){
     const lp1=mk("lowpass"),lp2=mk("lowpass"),hp1=mk("highpass"),hp2=mk("highpass");
     const comp=ctx.createDynamicsCompressor();
     comp.threshold.value=p.threshold;comp.ratio.value=p.ratio;
-    comp.attack.value=0.002;comp.release.value=0.08;comp.knee.value=6;
+    comp.attack.value=0.002;comp.release.value=0.08;comp.knee.value=12;
     /* The HF compressor delays its band by its lookahead (~6ms);
        without matching delay on the low band the crossover sum
        comb-filters -- a direct source of roughness. The trim
@@ -1710,28 +1740,35 @@ function buildModule(ctx,id,p,offline){
     const pre=ctx.createDelay(0.5);pre.delayTime.value=p.predelay/1000;
     const conv=ctx.createConvolver();conv.normalize=true;conv.buffer=impulse(ctx,p.size);
     const damp=ctx.createBiquadFilter();damp.type="lowpass";damp.frequency.value=p.damping;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.85;
+    /* high-pass the tail: low-frequency reverb is what pulls a
+       vocal backwards and turns it to mud; the dry voice is
+       untouched, so clarity and timing stay with the dry path */
+    const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=240;hp.Q.value=0.7071;
+    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.62;
     input.connect(dry);dry.connect(output);
-    input.connect(pre);pre.connect(conv);conv.connect(damp);damp.connect(wet);wet.connect(output);
-    nodes.dry=dry;nodes.pre=pre;nodes.conv=conv;nodes.damp=damp;nodes.wet=wet;
+    input.connect(pre);pre.connect(conv);conv.connect(damp);damp.connect(hp);hp.connect(wet);wet.connect(output);
+    nodes.dry=dry;nodes.pre=pre;nodes.conv=conv;nodes.damp=damp;nodes.hp=hp;nodes.wet=wet;
   }else if(id==="delay"){
     const dry=ctx.createGain();dry.gain.value=1;
     const dly=ctx.createDelay(2);dly.delayTime.value=p.time/1000;
     const fb=ctx.createGain();fb.gain.value=p.feedback/100;
     const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=p.tone;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.9;
+    /* band-limit the repeats (dark + no low end) so echoes sit
+       behind the voice instead of competing with it */
+    const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=300;hp.Q.value=0.7071;
+    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.72;
     input.connect(dry);dry.connect(output);
-    input.connect(dly);dly.connect(tone);tone.connect(fb);fb.connect(dly);
-    tone.connect(wet);wet.connect(output);
-    nodes.dry=dry;nodes.dly=dly;nodes.fb=fb;nodes.tone=tone;nodes.wet=wet;
+    input.connect(dly);dly.connect(tone);tone.connect(hp);hp.connect(fb);fb.connect(dly);
+    hp.connect(wet);wet.connect(output);
+    nodes.dry=dry;nodes.dly=dly;nodes.fb=fb;nodes.tone=tone;nodes.hp=hp;nodes.wet=wet;
   }else if(id==="chorus"){
     const dry=ctx.createGain();dry.gain.value=1;
     const dly=ctx.createDelay(0.1);dly.delayTime.value=0.021;
     const fb=ctx.createGain();fb.gain.value=p.feedback/100*0.7;
     /* dark, modest wet: a bright loud chorus wet is mostly comb
        filtering and reads as roughness on a vocal */
-    const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=4800;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.55;
+    const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=3800;
+    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.42;
     const lfo=ctx.createOscillator();lfo.frequency.value=p.rate;
     const lfoGain=ctx.createGain();lfoGain.gain.value=p.depth/1000;
     lfo.connect(lfoGain);lfoGain.connect(dly.delayTime);lfo.start();
@@ -1741,14 +1778,17 @@ function buildModule(ctx,id,p,offline){
     nodes.dry=dry;nodes.dly=dly;nodes.fb=fb;nodes.wet=wet;nodes.lfo=lfo;nodes.lfoGain=lfoGain;nodes.tone=tone;
   }else if(id==="dist"){
     const dry=ctx.createGain();dry.gain.value=1-p.mix/100*0.65;
+    /* delay the dry leg by the oversampled shaper's latency so
+       dry+wet sum in phase instead of comb-filtering */
+    const dryDelay=ctx.createDelay(0.05);dryDelay.delayTime.value=DIST_LATENCY_SEC;
     const shaper=ctx.createWaveShaper();shaper.curve=distCurve(2+p.drive/100*60);shaper.oversample="4x";
     const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=p.tone;
     /* saturated wet has far higher RMS than the dry voice; trim it
        by drive so distortion adds character, not a volume jump */
     const wet=ctx.createGain();wet.gain.value=distWetGain(p);
-    input.connect(dry);dry.connect(output);
+    input.connect(dryDelay);dryDelay.connect(dry);dry.connect(output);
     input.connect(shaper);shaper.connect(tone);tone.connect(wet);wet.connect(output);
-    nodes.dry=dry;nodes.shaper=shaper;nodes.tone=tone;nodes.wet=wet;
+    nodes.dry=dry;nodes.dryDelay=dryDelay;nodes.shaper=shaper;nodes.tone=tone;nodes.wet=wet;
   }else if(id==="gate"){
     if(!offline){
       const g=ctx.createGain();g.gain.value=1;
@@ -1803,14 +1843,14 @@ function updateModuleLive(id,mod,p){
     set(n.comp.threshold,p.threshold);set(n.comp.ratio,p.ratio);
     if(n.trim)set(n.trim.gain,deesserTrim(p));
   }else if(id==="reverb"){
-    set(n.wet.gain,p.mix/100*0.85);
+    set(n.wet.gain,p.mix/100*0.62);
     set(n.pre.delayTime,p.predelay/1000);set(n.damp.frequency,p.damping);
     n.conv.buffer=impulse(state.ctx,p.size);
   }else if(id==="delay"){
-    set(n.wet.gain,p.mix/100*0.9);
+    set(n.wet.gain,p.mix/100*0.72);
     set(n.dly.delayTime,p.time/1000);set(n.fb.gain,p.feedback/100);set(n.tone.frequency,p.tone);
   }else if(id==="chorus"){
-    set(n.wet.gain,p.mix/100*0.55);
+    set(n.wet.gain,p.mix/100*0.42);
     set(n.lfo.frequency,p.rate);set(n.lfoGain.gain,p.depth/1000);set(n.fb.gain,p.feedback/100*0.7);
   }else if(id==="dist"){
     set(n.dry.gain,1-p.mix/100*0.65);set(n.wet.gain,distWetGain(p));set(n.tone.frequency,p.tone);
@@ -1854,6 +1894,12 @@ function buildChain(ctx,track,dest,offline){
   let dryGain=null,wetGain=null,fxOut=null,dryDelay=null;
   const bypass=!activeIds.length||blend<=0;
   const modules={};
+  /* Total lookahead latency of the wet chain. The dry blend leg is
+     delayed to match it (below), so the whole track emerges this
+     much late -- scheduleTrack starts the clips early by exactly
+     this amount, otherwise an FX vocal sits ~12ms behind the
+     backing (comp + de-esser lookahead) and feels late. */
+  const latency=bypass?0:activeIds.reduce((a,id)=>a+moduleLatencySec(id),0);
   if(bypass){
     /* TRUE BYPASS: no FX nodes in the path at all, the raw recording
        goes straight to pan -> fader. FX off = exactly the dry sound,
@@ -1867,9 +1913,8 @@ function buildChain(ctx,track,dest,offline){
     const fxIn=stereoGain(ctx);
     /* Delay the dry blend path by the wet chain's lookahead latency
        (comp/de-esser) so dry+wet sum in phase instead of combing. */
-    const wetLatency=activeIds.reduce((a,id)=>a+moduleLatencySec(id),0);
-    if(wetLatency>0&&blend<1){
-      dryDelay=ctx.createDelay(0.1);dryDelay.delayTime.value=wetLatency;
+    if(latency>0&&blend<1){
+      dryDelay=ctx.createDelay(0.1);dryDelay.delayTime.value=latency;
       input.connect(dryDelay);dryDelay.connect(dryGain);
     }else input.connect(dryGain);
     input.connect(fxIn);
@@ -1885,7 +1930,7 @@ function buildChain(ctx,track,dest,offline){
   }
   gain.connect(analyser);analyser.connect(dest);
   return {input,modules,pan,gain,analyser,preAnalyser,dryGain,wetGain,fxOut,
-    dryDelay,bypass,clipGains:[]};
+    dryDelay,bypass,latency,clipGains:[]};
 }
 function updateLive(t){
   if(!state.ctx||!t._nodes)return;
@@ -1951,7 +1996,12 @@ function scheduleTrack(ctx,t,dest,fromPos,baseTime,offline){
     const cg=ctx.createGain();cg.gain.value=c.gain;
     chain.clipGains.push({node:cg,base:c.gain});
     src.connect(cg);cg.connect(chain.input);
-    const when=baseTime+Math.max(0,clipStart-fromPos);
+    /* Start early by the chain's lookahead latency so the voice
+       emerges from the FX exactly on the timeline, aligned with
+       tracks that have no FX. Live playback schedules 30ms ahead
+       and offline export renders with 50ms of headroom that is
+       trimmed afterwards, so `when` never lands in the past. */
+    const when=baseTime+Math.max(0,clipStart-fromPos)-(chain.latency||0);
     const off=c.trimS+Math.max(0,fromPos-clipStart);
     const dur=Math.max(0.01,(clipEnd-Math.max(fromPos,clipStart))/src.playbackRate.value);
     try{src.start(when,off,dur);}catch(e){}
@@ -3349,58 +3399,382 @@ function granularPitch(buffer,ratioAt){
   }
   return out;
 }
-/* PSOLA pitch shifting. The previous fixed-grain granular shifter
-   phase-cancelled the fundamental whenever the ratio differed
-   from 1 (measured: RMS -7dB and the fundamental gone on a
-   synthetic vowel -- that was the robotic/rough autotune sound).
-   PSOLA places two-period grains on pitch marks, so overlapping
-   grains stay phase-coherent and the voice keeps its body. */
-function psolaPitch(buffer,f0At,ratioAt){
+/* ---- pitch analysis + TD-PSOLA correction ----
+   Why the old version sounded late / doubled / vanished / not
+   kerokero enough, and what this one does instead:
+   - Frames are timestamped at their CENTRE (the old code stamped a
+     46ms frame at its start, then smoothed causally, so the
+     correction contour sat tens of ms away from the pitch it was
+     meant to fix: vibrato survived, scoops stayed scoops).
+   - Hop is 256 samples (~5.5ms) and retune smoothing is zero-phase
+     (forward+backward), so a fast Retune really does step at the
+     moment the voice crosses to the next note, with no time shift.
+   - Every frame carries a detection confidence. Viterbi tracking
+     over autocorrelation candidates (with octave-jump penalties)
+     rejects octave/half-period errors; low-confidence frames
+     (consonants, breaths, silence) are left as the original
+     recording, sample for sample.
+   - The wet PSOLA signal fully replaces the dry voice inside a
+     voiced segment (the old per-frame dry/wet blend mixed two
+     slightly different pitches for 100ms+ at a time -- that was
+     the doubling). Crossfades happen only at segment edges, 10ms.
+   - Pitch marks are placed by waveform correlation, not by peak
+     picking (peak marks jitter between harmonic peaks, so grains
+     cancelled each other -- that was the disappearing voice).
+   - The wet envelope is matched to the dry envelope per segment,
+     so correction can neither swallow nor double the level. */
+const PITCH_HOP=256,PITCH_FRAME=1280;
+async function analyzePitch(mono,sr){
+  const hop=PITCH_HOP,frameLen=PITCH_FRAME;
+  const frames=Math.max(1,Math.ceil(mono.length/hop));
+  /* decimate x4 (binomial lowpass) for autocorrelation speed */
+  const decLen=Math.max(1,Math.floor(mono.length/4));
+  /* zero-padded so the autocorrelation inner loop needs no bounds checks */
+  const dec=new Float32Array(decLen+PITCH_FRAME);
+  for(let i=0;i<decLen;i++){
+    const b=i*4;
+    dec[i]=(mono[b]+3*(mono[b+1]||0)+3*(mono[b+2]||0)+(mono[b+3]||0))/8;
+  }
+  const srD=sr/4,frameD=frameLen/4,hopD=hop/4;
+  const minLag=Math.max(8,Math.floor(srD/1000));
+  const maxLag=Math.min(Math.ceil(srD/65),frameD-48);
+  const rmsArr=new Float32Array(frames);
+  const candMidi=new Float32Array(frames*6),candConf=new Float32Array(frames*6);
+  const candCount=new Uint8Array(frames);
+  const corrs=new Float32Array(maxLag+2);
+  const prefix=new Float32Array(frameD+1);
+  for(let f=0;f<frames;f++){
+    const startD=f*hopD;
+    let sq=0;
+    for(let i=0;i<frameD;i++){
+      const v=dec[startD+i];
+      prefix[i+1]=prefix[i]+v*v;sq+=v*v;
+    }
+    const rms=Math.sqrt(sq/frameD);rmsArr[f]=rms;
+    if(rms<0.003)continue; /* silence: no candidates, stays dry */
+    let bestVal=0;
+    for(let lag=minLag;lag<=maxLag;lag++){
+      let corr=0;const lim=frameD-lag,base=startD,baseLag=startD+lag;
+      for(let i=0;i<lim;i++)corr+=dec[base+i]*dec[baseLag+i];
+      const e1=prefix[lim],e2=prefix[frameD]-prefix[lag];
+      corr/=Math.sqrt(Math.max(e1*e2,1e-12));
+      corrs[lag]=corr;
+      if(corr>bestVal)bestVal=corr;
+    }
+    if(bestVal<0.5)continue;
+    /* candidate peaks, plus their subharmonics (2x lag) so the
+       tracker can choose the true period when the fundamental is
+       weak and the half-period peak is taller */
+    const peaks=[];
+    for(let lag=minLag+1;lag<maxLag;lag++){
+      if(corrs[lag]>=0.5&&corrs[lag]>=corrs[lag-1]&&corrs[lag]>=corrs[lag+1])
+        peaks.push(lag);
+    }
+    const candLags=[];
+    const addLag=lag=>{
+      if(lag<minLag||lag>maxLag)return;
+      for(const l of candLags)if(Math.abs(l-lag)<=2)return;
+      candLags.push(lag);
+    };
+    peaks.sort((a,b)=>corrs[b]-corrs[a]);
+    for(const lag of peaks.slice(0,6)){
+      addLag(lag);
+      if(lag*2<=maxLag&&corrs[lag*2]>=corrs[lag]-0.05)addLag(lag*2);
+    }
+    candLags.sort((a,b)=>corrs[b]-corrs[a]);
+    let count=0;
+    for(const lag of candLags.slice(0,5)){
+      let shift=0;
+      const a=corrs[lag-1]||0,b=corrs[lag],c=corrs[lag+1]||0,den=a-2*b+c;
+      if(den!==0)shift=clamp(0.5*(a-c)/den,-1,1);
+      const f0=srD/(lag+shift);
+      candMidi[f*6+count]=69+12*Math.log2(f0/440);
+      /* a longer-lag candidate whose half-lag is nearly as strong
+         is probably a period multiple, not the true period */
+      let pen=0;
+      for(const other of candLags){
+        if(other<lag*0.62&&corrs[other]>=corrs[lag]-0.035){pen=0.05;break;}
+      }
+      candConf[f*6+count]=clamp(corrs[lag]-pen,0,1);
+      count++;
+    }
+    candCount[f]=count;
+    if(f%240===239)await new Promise(r=>setTimeout(r,0));
+  }
+  /* adaptive noise floor for the voiced/unvoiced decision */
+  const sorted=Array.from(rmsArr).sort((a,b)=>a-b);
+  const p10=sorted[Math.floor(frames*0.1)]||0,p90=sorted[Math.floor(frames*0.9)]||0;
+  const rmsThr=clamp(p10*2.4,0.0035,Math.max(0.0035,p90*0.14));
+  /* Viterbi: states = candidates + unvoiced. Continuity and an
+     extra octave-jump penalty keep the contour on the true period;
+     low confidence falls into the unvoiced state (dry passthrough). */
+  const INF=1e12;
+  let prevCost=new Float64Array(6).fill(INF),curCost=new Float64Array(6).fill(INF);
+  const back=new Int16Array(frames*6).fill(-1);
+  const emit=(f,s)=>{
+    const count=candCount[f];
+    if(s<count)return (1-candConf[f*6+s])*3.2;
+    if(rmsArr[f]<rmsThr)return 0;
+    let mc=0;for(let i=0;i<count;i++)mc=Math.max(mc,candConf[f*6+i]);
+    return 0.22+mc*1.25;
+  };
+  for(let s=0;s<=candCount[0];s++)prevCost[s]=emit(0,s);
+  for(let f=1;f<frames;f++){
+    const pc=candCount[f-1],cc=candCount[f];
+    curCost.fill(INF);
+    for(let s=0;s<=cc;s++){
+      let best=INF,bestPrev=-1;
+      for(let q=0;q<=pc;q++){
+        if(prevCost[q]>=INF/2)continue;
+        let trans;
+        if(s<cc&&q<pc){
+          const jump=Math.abs(candMidi[f*6+s]-candMidi[(f-1)*6+q])/12;
+          trans=0.85*Math.min(jump,1)+(Math.abs(jump-1)<0.12?0.9:0);
+        }else if(s===cc&&q===pc)trans=0;
+        else trans=0.38;
+        const cost=prevCost[q]+trans;
+        if(cost<best){best=cost;bestPrev=q;}
+      }
+      curCost[s]=best+emit(f,s);back[f*6+s]=bestPrev;
+    }
+    const tmp=prevCost;prevCost=curCost;curCost=tmp;
+  }
+  const midi=new Float32Array(frames).fill(NaN);
+  const conf=new Float32Array(frames);
+  const voiced=new Uint8Array(frames);
+  let state=0,bestFinal=INF;
+  for(let s=0;s<=candCount[frames-1];s++)
+    if(prevCost[s]<bestFinal){bestFinal=prevCost[s];state=s;}
+  for(let f=frames-1;f>=0;f--){
+    if(state<candCount[f]&&candConf[f*6+state]>=0.58&&rmsArr[f]>=rmsThr*0.8){
+      voiced[f]=1;midi[f]=candMidi[f*6+state];conf[f]=candConf[f*6+state];
+    }
+    state=f>0?back[f*6+state]:state;
+    if(state<0)state=candCount[Math.max(0,f-1)];
+  }
+  /* outlier repair: a frame far from its voiced neighbours is a
+     detection error, not a note */
+  for(let f=0;f<frames;f++){
+    if(!voiced[f])continue;
+    const vals=[];
+    for(let k=-2;k<=2;k++){
+      const g=f+k;
+      if(k!==0&&g>=0&&g<frames&&voiced[g])vals.push(midi[g]);
+    }
+    if(vals.length>=2){
+      vals.sort((a,b)=>a-b);
+      const med=vals[Math.floor(vals.length/2)];
+      if(Math.abs(midi[f]-med)>0.9){
+        if(conf[f]<0.78){voiced[f]=0;midi[f]=NaN;}
+        else midi[f]=med;
+      }
+    }
+  }
+  /* segments: merge dropouts up to 3 frames, drop specks <6 frames */
+  const segments=[];
+  let f=0;
+  while(f<frames){
+    if(!voiced[f]){f++;continue;}
+    let end=f,gap=0,lastVoiced=f;
+    while(end+1<frames){
+      if(voiced[end+1]){end++;lastVoiced=end;gap=0;}
+      else if(gap<3&&Math.abs((midi[lastVoiced]||0)-(midi[end+2]||midi[lastVoiced]||0))<2.5){
+        end++;gap++;
+      }else break;
+    }
+    if(lastVoiced-f+1>=6)segments.push({f0:f,f1:lastVoiced});
+    else for(let g=f;g<=lastVoiced;g++){voiced[g]=0;midi[g]=NaN;}
+    f=lastVoiced+1;
+  }
+  /* fill merged-gap midi by interpolation inside segments */
+  for(const seg of segments){
+    let lastF=-1;
+    for(let g=seg.f0;g<=seg.f1;g++){
+      if(voiced[g]){lastF=g;continue;}
+      let nextF=g+1;
+      while(nextF<=seg.f1&&!voiced[nextF])nextF++;
+      if(lastF>=0&&nextF<=seg.f1)
+        midi[g]=midi[lastF]+(midi[nextF]-midi[lastF])*(g-lastF)/(nextF-lastF);
+      else midi[g]=lastF>=0?midi[lastF]:midi[nextF];
+      voiced[g]=1;conf[g]=0.6;
+    }
+  }
+  let voicedFrames=0;
+  for(let i=0;i<frames;i++)if(voiced[i])voicedFrames++;
+  return {frames,hop,frameLen,center:frameLen/2,midi,conf,voiced,segments,voicedFrames};
+}
+function zeroPhaseSmooth(arr,f0,f1,alpha){
+  if(f1<=f0||alpha>=0.999)return;
+  let prev=arr[f0];
+  for(let f=f0;f<=f1;f++){prev=prev+(arr[f]-prev)*alpha;arr[f]=prev;}
+  prev=arr[f1];
+  for(let f=f1;f>=f0;f--){prev=prev+(arr[f]-prev)*alpha;arr[f]=prev;}
+}
+/* TD-PSOLA synthesis of the given segments into a copy of the dry
+   buffer. Outside segments the output is the dry recording exactly.
+   corrections[] is in semitones per analysis frame; shift adds a
+   constant. whole=true forces one full-length segment (voice
+   changer), otherwise segments crossfade at their edges only. */
+function psolaSegments(buffer,analysis,corrections,shift,whole){
   const sr=buffer.sampleRate,nCh=buffer.numberOfChannels,len=buffer.length;
   const mono=new Float32Array(len);
   for(let c=0;c<nCh;c++){
     const d=buffer.getChannelData(c);
     for(let i=0;i<len;i++)mono[i]+=d[i]/nCh;
   }
-  const periodAt=t=>clamp(sr/Math.max(f0At(t),50),sr/900,sr/60);
-  /* analysis pitch marks, refined to the local waveform peak */
-  const marks=[];
-  let pos=0;
-  while(pos<len){
-    const T=periodAt(pos/sr);
-    const lo=Math.max(0,Math.round(pos-T*0.4)),hi=Math.min(len-1,Math.round(pos+T*0.4));
-    let best=lo,bestVal=-Infinity;
-    for(let i=lo;i<=hi;i++)if(mono[i]>bestVal){bestVal=mono[i];best=i;}
-    marks.push(best);
-    pos=best+T;
-  }
   const out=new OfflineAudioContext(nCh,1,sr).createBuffer(nCh,len,sr);
-  const wsum=new Float32Array(len);
-  const chans=[];
-  for(let c=0;c<nCh;c++)chans.push({src:buffer.getChannelData(c),dst:out.getChannelData(c)});
-  let mi=0;
-  let t=0;
-  while(t<len){
-    const T=periodAt(t/sr);
-    const ratio=clamp(ratioAt(t/sr),0.5,2);
-    while(mi<marks.length-1&&Math.abs(marks[mi+1]-t)<Math.abs(marks[mi]-t))mi++;
-    const mark=marks[mi];
-    const half=Math.round(T);
-    for(let i=-half;i<half;i++){
-      const oIdx=Math.round(t)+i,sIdx=mark+i;
-      if(oIdx<0||oIdx>=len||sIdx<0||sIdx>=len)continue;
-      const w=0.5-0.5*Math.cos(2*Math.PI*(i+half)/(2*half));
-      wsum[oIdx]+=w;
-      for(const ch of chans)ch.dst[oIdx]+=ch.src[sIdx]*w;
-    }
-    t+=T/ratio;
-  }
+  const srcCh=[],dstCh=[];
   for(let c=0;c<nCh;c++){
-    const dst=chans[c].dst;
-    for(let i=0;i<len;i++)dst[i]=wsum[i]>0.25?dst[i]/wsum[i]:dst[i]*4;
+    srcCh.push(buffer.getChannelData(c));
+    dstCh.push(out.getChannelData(c));
+    dstCh[c].set(srcCh[c]); /* dry everywhere until a segment replaces it */
+  }
+  const {hop,center,midi,frames}=analysis;
+  const midiAtSample=s=>{
+    const x=clamp((s-center)/hop,0,frames-1);
+    const i=Math.floor(x),frac=x-i;
+    let a=midi[i],b=midi[Math.min(frames-1,i+1)];
+    if(!isFinite(a))a=isFinite(b)?b:69;
+    if(!isFinite(b))b=a;
+    return a+(b-a)*frac;
+  };
+  const corrAtSample=s=>{
+    const x=clamp((s-center)/hop,0,frames-1);
+    const i=Math.floor(x),frac=x-i;
+    const a=corrections[i],b=corrections[Math.min(frames-1,i+1)];
+    return a+(b-a)*frac;
+  };
+  const periodAt=s=>{
+    const f0=440*Math.pow(2,(midiAtSample(s)-69)/12);
+    return clamp(sr/f0,sr/1000,sr/60);
+  };
+  const segs=whole?[{f0:0,f1:frames-1}]:analysis.segments;
+  const ramp=whole?0:Math.round(sr*0.010);
+  for(const seg of segs){
+    let segStart,segEnd;
+    if(whole){segStart=0;segEnd=len;}
+    else{
+      segStart=Math.max(0,Math.round(seg.f0*hop+center-frameLenPad(sr)));
+      segEnd=Math.min(len,Math.round(seg.f1*hop+center+frameLenPad(sr)));
+    }
+    const synStart=Math.max(0,segStart-ramp),synEnd=Math.min(len,segEnd+ramp);
+    if(synEnd-synStart<64)continue;
+    /* --- correlation-aligned pitch marks --- */
+    const marks=[];
+    let mark=Math.max(0,synStart-Math.round(periodAt(synStart)));
+    {
+      const T=periodAt(mark);
+      const lo=Math.max(0,Math.round(mark)),hi=Math.min(len-1,Math.round(mark+T));
+      let best=lo,bv=-Infinity;
+      for(let i=lo;i<=hi;i++)if(mono[i]>bv){bv=mono[i];best=i;}
+      mark=best;marks.push(mark);
+    }
+    while(mark<synEnd+periodAt(mark)){
+      const T=periodAt(mark);
+      const c=mark+T,range=T*0.38;
+      const Lh=Math.min(Math.round(T*0.5),192);
+      const stride=Lh>96?2:1;
+      const base0=mark-Lh;
+      let eBase=0;
+      for(let i=-Lh;i<Lh;i+=stride){
+        const v=base0+Lh+i>=0&&base0+Lh+i<len?mono[base0+Lh+i]:0;
+        eBase+=v*v;
+      }
+      const scoreAt=cand=>{
+        let corr=0,eCand=0;
+        for(let i=-Lh;i<Lh;i+=stride){
+          const ai=mark+i,bi=cand+i;
+          const av=ai>=0&&ai<len?mono[ai]:0;
+          const bv=bi>=0&&bi<len?mono[bi]:0;
+          corr+=av*bv;eCand+=bv*bv;
+        }
+        const ncc=corr/Math.sqrt(Math.max(eBase*eCand,1e-12));
+        const spacing=(cand-c)/T;
+        return ncc-0.30*spacing*spacing;
+      };
+      const step=Math.max(1,Math.round(T/48));
+      let bestCand=Math.round(c),bestScore=-Infinity;
+      for(let cand=Math.round(c-range);cand<=c+range;cand+=step){
+        if(cand<=mark+4)continue;
+        const sc=scoreAt(cand);
+        if(sc>bestScore){bestScore=sc;bestCand=cand;}
+      }
+      for(let cand=bestCand-step;cand<=bestCand+step;cand++){
+        if(cand<=mark+4)continue;
+        const sc=scoreAt(cand);
+        if(sc>bestScore){bestScore=sc;bestCand=cand;}
+      }
+      /* if nothing correlates (noise inside the segment), keep the
+         predicted spacing instead of jumping to a random peak */
+      mark=bestScore>0.25?bestCand:Math.round(c);
+      marks.push(mark);
+      if(marks.length>len/8)break;
+    }
+    /* --- synthesis --- */
+    const segLen=synEnd-synStart;
+    const wet=[];for(let c=0;c<nCh;c++)wet.push(new Float32Array(segLen));
+    const wsum=new Float32Array(segLen);
+    let mi=0,t=synStart;
+    while(t<synEnd){
+      const T=periodAt(t);
+      const ratio=clamp(Math.pow(2,(corrAtSample(t)+shift)/12),0.4,2.5);
+      while(mi<marks.length-1&&Math.abs(marks[mi+1]-t)<Math.abs(marks[mi]-t))mi++;
+      const srcMark=marks[mi];
+      const half=Math.max(16,Math.round(T*clamp(1/ratio,1,1.5)));
+      const tRound=Math.round(t);
+      for(let i=-half;i<half;i++){
+        const oIdx=tRound+i-synStart,sIdx=srcMark+i;
+        if(oIdx<0||oIdx>=segLen||sIdx<0||sIdx>=len)continue;
+        const w=0.5-0.5*Math.cos(2*Math.PI*(i+half)/(2*half));
+        wsum[oIdx]+=w;
+        for(let c=0;c<nCh;c++)wet[c][oIdx]+=srcCh[c][sIdx]*w;
+      }
+      t+=T/ratio;
+    }
+    for(let i=0;i<segLen;i++){
+      const ws=wsum[i];
+      const g=ws>0.35?1/ws:(ws/0.35)*(1/0.35);
+      for(let c=0;c<nCh;c++)wet[c][i]*=g;
+    }
+    /* --- envelope match: wet level follows the dry envelope, so
+       a segment can neither vanish nor double in level --- */
+    const envHop=256,envWin=512;
+    const envFrames=Math.max(1,Math.ceil(segLen/envHop));
+    const envGain=new Float32Array(envFrames).fill(1);
+    for(let ef=0;ef<envFrames;ef++){
+      const s0=ef*envHop;
+      let drySq=0,wetSq=0,n=0;
+      for(let i=s0;i<Math.min(segLen,s0+envWin);i++){
+        const d=mono[synStart+i];
+        let w=0;for(let c=0;c<nCh;c++)w+=wet[c][i]/nCh;
+        drySq+=d*d;wetSq+=w*w;n++;
+      }
+      const dryRms=Math.sqrt(drySq/Math.max(1,n));
+      const wetRms=Math.sqrt(wetSq/Math.max(1,n));
+      if(dryRms>0.008&&wetRms>0.0005)
+        envGain[ef]=clamp(dryRms/wetRms,0.55,1.8);
+    }
+    zeroPhaseSmooth(envGain,0,envFrames-1,1-Math.exp(-envHop/(sr*0.025)));
+    /* --- blend into output (edges only) --- */
+    for(let i=0;i<segLen;i++){
+      const s=synStart+i;
+      let w=1;
+      if(ramp>0){
+        if(s<segStart+ramp/2)w=clamp((s-(segStart-ramp/2))/ramp,0,1);
+        else if(s>segEnd-ramp/2)w=clamp((segEnd+ramp/2-s)/ramp,0,1);
+        w=w*w*(3-2*w);
+      }
+      if(w<=0)continue;
+      const ef=clamp(i/envHop,0,envFrames-1);
+      const ei=Math.floor(ef),efr=ef-ei;
+      const g=envGain[ei]+(envGain[Math.min(envFrames-1,ei+1)]-envGain[ei])*efr;
+      for(let c=0;c<nCh;c++)
+        dstCh[c][s]=srcCh[c][s]*(1-w)+wet[c][i]*g*w;
+    }
   }
   return out;
 }
+function frameLenPad(sr){return Math.round(sr*0.007);}
 /* Pitch-shift a whole clip by a constant ratio (voice changer):
    PSOLA when a vocal pitch contour is detectable, granular only as
    a fallback for non-vocal material. */
@@ -3411,90 +3785,20 @@ async function pitchShiftBuffer(buffer,ratio){
     const d=buffer.getChannelData(c);
     for(let i=0;i<d.length;i++)mono[i]+=d[i]/buffer.numberOfChannels;
   }
-  const hopSec=0.03,frames=Math.ceil(buffer.duration/hopSec);
-  const freqs=new Float32Array(frames);
-  let voiced=0;
-  for(let f=0;f<frames;f++){
-    const start=Math.floor(f*hopSec*sr);
-    const frame=mono.subarray(start,Math.min(mono.length,start+2048));
-    if(frame.length>512){
-      const fr=detectPitch(frame,sr);
-      if(fr>0){freqs[f]=fr;voiced++;}
-    }
-    if(f%90===0)await new Promise(r=>setTimeout(r,0));
+  const analysis=await analyzePitch(mono,sr);
+  if(analysis.voicedFrames<8)return granularPitch(buffer,()=>ratio);
+  /* fill unvoiced midi by hold/interpolation for the whole-buffer pass */
+  const midi=analysis.midi;
+  let last=69;
+  for(let f=0;f<analysis.frames;f++){
+    if(isFinite(midi[f]))last=midi[f];else midi[f]=last;
   }
-  if(voiced<4)return granularPitch(buffer,()=>ratio);
-  fillFreqGaps(freqs);
-  const f0At=time=>{
-    const x=clamp(time/hopSec,0,frames-1),i=Math.floor(x),frac=x-i;
-    const a=Math.log(freqs[i]),b=Math.log(freqs[Math.min(frames-1,i+1)]);
-    return Math.exp(a+(b-a)*frac);
-  };
-  return psolaPitch(buffer,f0At,()=>ratio);
-}
-function fillFreqGaps(freqs){
-  let last=0;
-  for(let f=0;f<freqs.length;f++){
-    if(freqs[f]>0)last=freqs[f];
-    else if(last)freqs[f]=last;
+  last=midi[analysis.frames-1];
+  for(let f=analysis.frames-1;f>=0;f--){
+    if(analysis.voiced[f])last=midi[f];else midi[f]=last;
   }
-  last=0;
-  for(let f=freqs.length-1;f>=0;f--){
-    if(freqs[f]>0)last=freqs[f];
-    else if(last)freqs[f]=last;
-    else freqs[f]=220;
-  }
-  /* light smoothing of the log-f0 contour */
-  let prev=Math.log(freqs[0]);
-  for(let f=0;f<freqs.length;f++){
-    prev=prev+(Math.log(freqs[f])-prev)*0.5;
-    freqs[f]=Math.exp(prev);
-  }
-}
-function detectPitch(frame,sr){
-  let rms=0;for(let i=0;i<frame.length;i++)rms+=frame[i]*frame[i];
-  rms=Math.sqrt(rms/frame.length);
-  if(rms<0.012)return 0;
-  /* Decimate by 2 before autocorrelation: ~4x faster (long takes
-     stay responsive) with no practical f0 accuracy loss once the
-     peak is parabolically interpolated. */
-  const n=Math.floor(frame.length/2),sr2=sr/2;
-  const d=new Float32Array(n);
-  for(let i=0;i<n;i++)d[i]=(frame[2*i]+frame[2*i+1])*0.5;
-  let rms2=0;for(let i=0;i<n;i++)rms2+=d[i]*d[i];
-  rms2=Math.sqrt(rms2/n);
-  const minP=Math.floor(sr2/900),maxP=Math.min(Math.floor(sr2/65),n-2);
-  const corrs=new Float32Array(maxP+2);
-  /* Energy-normalized autocorrelation per lag, then take the FIRST
-     strong peak: the global maximum often sits at 2-3 periods
-     (subharmonic), which flips the target note near scale
-     boundaries and makes correction wobble. */
-  const prefix=new Float32Array(n+1);
-  for(let i=0;i<n;i++)prefix[i+1]=prefix[i]+d[i]*d[i];
-  let best=-1,bestVal=0;
-  for(let lag=minP;lag<=maxP;lag++){
-    let corr=0;
-    for(let i=0;i<n-lag;i++)corr+=d[i]*d[i+lag];
-    const e1=prefix[n-lag],e2=prefix[n]-prefix[lag];
-    corr/=Math.sqrt(Math.max(e1*e2,1e-12));
-    corrs[lag]=corr;
-    if(corr>bestVal){bestVal=corr;best=lag;}
-  }
-  if(best<=0||bestVal<=0.6)return 0;
-  for(let lag=minP+1;lag<best;lag++){
-    if(corrs[lag]>=bestVal*0.92&&corrs[lag]>=corrs[lag-1]&&corrs[lag]>=corrs[lag+1]){
-      best=lag;bestVal=corrs[lag];break;
-    }
-  }
-  /* parabolic interpolation around the autocorrelation peak for
-     sub-sample period accuracy (steadier correction, less wobble) */
-  let shift=0;
-  if(best>minP&&best<maxP){
-    const a=corrs[best-1],b=corrs[best],c=corrs[best+1];
-    const den=a-2*b+c;
-    if(den!==0)shift=clamp(0.5*(a-c)/den,-1,1);
-  }
-  return sr2/(best+shift);
+  const corrections=new Float32Array(analysis.frames);
+  return psolaSegments(buffer,analysis,corrections,12*Math.log2(ratio),true);
 }
 async function autotuneBuffer(buffer,p){
   if(!(p.amt>0)&&!p.shift)return buffer;
@@ -3504,120 +3808,91 @@ async function autotuneBuffer(buffer,p){
     const d=buffer.getChannelData(c);
     for(let i=0;i<d.length;i++)mono[i]+=d[i]/buffer.numberOfChannels;
   }
+  const analysis=await analyzePitch(mono,sr);
+  if(analysis.voicedFrames<8){
+    if(p.shift)return granularPitch(buffer,()=>Math.pow(2,p.shift/12));
+    return null;
+  }
   const root=ROOTS.indexOf($("keyRoot").value);
   const scale=SCALES[$("keyScale").value];
-  const hopSec=0.03,frameLen=2048;
-  const frames=Math.ceil(buffer.duration/hopSec);
-  const rawDev=new Float32Array(frames).fill(NaN);
-  const freqs=new Float32Array(frames);
-  let voiced=0;
-  for(let f=0;f<frames;f++){
-    const start=Math.floor(f*hopSec*sr);
-    const frame=mono.subarray(start,Math.min(mono.length,start+frameLen));
-    if(frame.length>512&&(p.amt>0||p.shift)){
-      const freq=detectPitch(frame,sr);
-      if(freq>0){
-        voiced++;freqs[f]=freq;
-        const midi=69+12*Math.log2(freq/440);
-        let bestMidi=Math.round(midi),bestDist=1e9;
-        for(let m=Math.floor(midi)-6;m<=Math.ceil(midi)+6;m++){
-          const pc=((m-root)%12+12)%12;
-          if(scale.includes(pc)&&Math.abs(m-midi)<bestDist){bestDist=Math.abs(m-midi);bestMidi=m;}
-        }
-        let dev=bestMidi-midi;
-        const hum=p.hum/100;
-        if(Math.abs(dev)<0.5)dev*=(1-hum*0.75);
-        if(p.amt>0)rawDev[f]=clamp(dev*(p.amt/100),-3,3);
+  const nearestScale=m=>{
+    let bestMidi=Math.round(m),bestDist=1e9;
+    for(let cand=Math.floor(m)-6;cand<=Math.ceil(m)+6;cand++){
+      const pc=((cand-root)%12+12)%12;
+      if(scale.includes(pc)&&Math.abs(cand-m)<bestDist){
+        bestDist=Math.abs(cand-m);bestMidi=cand;
       }
     }
-    if(f%90===0)await new Promise(r=>setTimeout(r,0));
-  }
-  if(p.amt>0&&voiced<4&&!p.shift)return null;
-  /* Median-filter the correction contour: single-frame detection
-     errors (octave jumps, consonants) used to yank the pitch and
-     sound robotic. */
-  const medDev=new Float32Array(frames).fill(NaN);
-  for(let f=0;f<frames;f++){
-    const vals=[];
-    for(let k=-1;k<=1;k++){
-      const v=rawDev[f+k];
-      if(v!==undefined&&isFinite(v))vals.push(v);
-    }
-    if(vals.length){vals.sort((a,b)=>a-b);medDev[f]=vals[Math.floor(vals.length/2)];}
-  }
-  const corrections=new Float32Array(frames);
-  const weights=new Float32Array(frames);
-  const alpha=0.10+(p.speed/100)*0.85;
-  let prev=0,wPrev=0;
-  for(let f=0;f<frames;f++){
-    const isVoiced=isFinite(medDev[f]);
-    let target=isVoiced?medDev[f]:0;
-    /* Deadband: within ~6 cents of the note, do not touch the
-       voice at all -- granular processing there only adds roughness. */
-    if(Math.abs(target)<0.07)target=0;
-    prev=prev+(target-prev)*(isVoiced?alpha:alpha*0.5);
-    corrections[f]=prev;
-    /* Dry-blend weight: full processed only where a real correction
-       happens; in-tune and unvoiced (consonant/breath) frames stay
-       the original recording, bit-transparent. Manual shift always
-       applies everywhere. */
-    let wTarget;
-    if(p.shift)wTarget=1;
-    else if(!isVoiced)wTarget=0;
-    else{
-      const a=Math.abs(prev);
-      wTarget=a<=0.05?0:(a>=0.25?1:(a-0.05)/0.2);
-      wTarget=wTarget*wTarget*(3-2*wTarget);
-    }
-    wPrev=wPrev+(wTarget-wPrev)*(wTarget>wPrev?0.5:0.25);
-    weights[f]=wPrev;
-  }
-  let maxDev=Math.abs(p.shift||0);
-  for(let f=0;f<frames;f++)maxDev=Math.max(maxDev,Math.abs(corrections[f]+(p.shift||0)));
-  if(maxDev<0.03)return buffer; // already in tune: keep the raw recording
-  const interp=(arr,time)=>{
-    const x=clamp(time/hopSec,0,frames-1);
-    const i=Math.floor(x),frac=x-i;
-    const a=arr[i],b=arr[Math.min(frames-1,i+1)];
-    return a+(b-a)*frac;
+    return bestMidi;
   };
-  const ratioAt=time=>Math.pow(2,(interp(corrections,time)+(p.shift||0))/12);
-  let processed;
-  if(voiced>=4){
-    fillFreqGaps(freqs);
-    const f0At=time=>{
-      const x=clamp(time/hopSec,0,frames-1),i=Math.floor(x),frac=x-i;
-      const a=Math.log(freqs[i]),b=Math.log(freqs[Math.min(frames-1,i+1)]);
-      return Math.exp(a+(b-a)*frac);
-    };
-    processed=psolaPitch(buffer,f0At,ratioAt);
-  }else processed=granularPitch(buffer,ratioAt);
-  const out=new OfflineAudioContext(buffer.numberOfChannels,1,sr)
-    .createBuffer(buffer.numberOfChannels,buffer.length,sr);
-  for(let c=0;c<buffer.numberOfChannels;c++){
-    const dry=buffer.getChannelData(c),wet=processed.getChannelData(c),
-          dst=out.getChannelData(c);
-    for(let i=0;i<dst.length;i++){
-      const w=interp(weights,i/sr);
-      dst[i]=dry[i]*(1-w)+wet[i]*w;
+  const {frames,hop,midi,segments}=analysis;
+  const hopSec=hop/sr;
+  const amt=p.amt/100,hum=p.hum/100,speed=p.speed;
+  const corrections=new Float32Array(frames);
+  /* Retune time constant: speed 100 steps in ~3ms (kerokero),
+     75 ~8ms, 60 ~15ms, 45 ~30ms, 35 ~47ms (natural glide kept). */
+  const tau=0.0028*Math.exp((100-speed)/100*Math.log(80));
+  const alphaRetune=1-Math.exp(-hopSec/(tau/1.35));
+  const alphaSlow=1-Math.exp(-hopSec/0.13);
+  const margin=0.16-0.13*(speed/100);
+  const dwellReq=speed>=90?1:speed>=70?2:speed>=45?4:6;
+  for(const seg of segments){
+    /* target note with hysteresis + dwell, so vibrato straddling a
+       boundary does not trill and a scoop steps once, cleanly */
+    const head=[];
+    for(let f=seg.f0;f<=Math.min(seg.f1,seg.f0+5);f++)head.push(midi[f]);
+    head.sort((a,b)=>a-b);
+    let target=nearestScale(head[Math.floor(head.length/2)]);
+    let candTarget=null,candCount=0;
+    const targets=new Float32Array(seg.f1-seg.f0+1);
+    for(let f=seg.f0;f<=seg.f1;f++){
+      const nt=nearestScale(midi[f]);
+      if(nt===target){candTarget=null;candCount=0;}
+      else if(Math.abs(midi[f]-target)-Math.abs(midi[f]-nt)>margin){
+        if(candTarget===nt)candCount++;
+        else{candTarget=nt;candCount=1;}
+        if(candCount>=dwellReq){target=nt;candTarget=null;candCount=0;}
+      }else{candTarget=null;candCount=0;}
+      targets[f-seg.f0]=target;
     }
+    /* slow contour for Humanize: vibrato/scoop residue is added
+       back in proportion to Humanize, so natural settings keep the
+       singer's movement while kerokero (hum=0) flattens it fully */
+    const slow=new Float32Array(seg.f1-seg.f0+1);
+    for(let f=seg.f0;f<=seg.f1;f++)slow[f-seg.f0]=midi[f];
+    zeroPhaseSmooth(slow,0,slow.length-1,alphaSlow);
+    for(let f=seg.f0;f<=seg.f1;f++){
+      const dev=clamp(targets[f-seg.f0]-midi[f],-2.4,2.4);
+      const vib=midi[f]-slow[f-seg.f0];
+      const ad=Math.abs(dev);
+      const dbHi=0.10+0.20*hum;
+      let db=clamp((ad-0.015)/Math.max(0.01,dbHi-0.015),0,1);
+      db=db*db*(3-2*db);
+      corrections[f]=(dev*db-hum*0.7*vib)*amt;
+    }
+    zeroPhaseSmooth(corrections,seg.f0,seg.f1,alphaRetune);
   }
-  /* Loudness-match to the dry take (RMS), with a peak guard so the
-     match never pushes peaks above the original take. */
-  let inSq=0,outSq=0,n=0,inPeak=0,outPeak=0;
+  let maxCorr=Math.abs(p.shift||0);
+  for(let f=0;f<frames;f++)maxCorr=Math.max(maxCorr,Math.abs(corrections[f]+(p.shift||0)));
+  if(maxCorr<0.03)return buffer; /* already in tune: keep the raw recording */
+  const out=psolaSegments(buffer,analysis,corrections,p.shift||0,false);
+  /* No global gain: the per-segment envelope match already keeps
+     the level, and a global trim would also scale the consonants
+     and breaths that must stay the untouched recording. Only a
+     peak guard, and only if correction created a new peak. */
+  let inPeak=0,outPeak=0;
   for(let c=0;c<buffer.numberOfChannels;c++){
     const a=buffer.getChannelData(c),b=out.getChannelData(c);
     for(let i=0;i<a.length;i++){
       const aa=Math.abs(a[i]),bb=Math.abs(b[i]);
       if(aa>inPeak)inPeak=aa;
       if(bb>outPeak)outPeak=bb;
-      if(i%4===0){inSq+=a[i]*a[i];outSq+=b[i]*b[i];n++;}
     }
   }
-  if(n&&outSq>0){
-    let g=clamp(Math.sqrt(inSq/outSq),0.85,1.18);
-    if(outPeak*g>Math.max(inPeak,0.95))g=Math.max(inPeak,0.95)/outPeak;
-    if(Math.abs(g-1)>0.01)for(let c=0;c<out.numberOfChannels;c++){
+  const ceil=Math.max(inPeak,0.95);
+  if(outPeak>ceil){
+    const g=ceil/outPeak;
+    for(let c=0;c<out.numberOfChannels;c++){
       const b=out.getChannelData(c);
       for(let i=0;i<b.length;i++)b[i]*=g;
     }
@@ -3693,7 +3968,21 @@ async function renderThroughModules(buffer,ids,track){
     }
     head.connect(off.destination);
     src.start();
-    current=await off.startRendering();
+    const rendered=await off.startRendering();
+    /* Shift the baked render back by the modules' lookahead
+       latency: without this, FX placed before Pitch Correction
+       baked a ~6-12ms delay into the clip itself. */
+    const shiftSamples=Math.round(
+      pending.reduce((a,id)=>a+moduleLatencySec(id),0)*sr);
+    if(shiftSamples>0){
+      const shifted=new OfflineAudioContext(2,1,sr)
+        .createBuffer(2,rendered.length,sr);
+      for(let c=0;c<2;c++){
+        const from=rendered.getChannelData(c),to=shifted.getChannelData(c);
+        to.set(from.subarray(shiftSamples));
+      }
+      current=shifted;
+    }else current=rendered;
     pending=[];
   };
   for(const id of ids){
@@ -3782,7 +4071,11 @@ async function renderOffline(onlyTrack){
   /* render at the engine/device rate: forcing 44.1kHz resampled every
      48kHz recording on export for no benefit */
   const sr=(state.ctx&&state.ctx.sampleRate)||48000;
-  const off=new OfflineAudioContext(2,Math.ceil(total*sr),sr);
+  /* 50ms of headroom, trimmed after rendering: FX tracks start
+     early by their lookahead latency (see scheduleTrack), and a
+     clip at time 0 must not be clipped by the render start. */
+  const headroom=Math.round(sr*0.05);
+  const off=new OfflineAudioContext(2,Math.ceil(total*sr)+headroom,sr);
   const master=stereoGain(off,onlyTrack?1:state.masterVol);
   if(!onlyTrack){
     const mp=buildPanStage(off,state.masterPan||0,"balance");
@@ -3807,11 +4100,15 @@ async function renderOffline(onlyTrack){
   const saved=state.tracks.map(t=>({t,mute:t.mute,solo:t.solo}));
   if(onlyTrack)for(const x of saved){x.t.mute=false;x.t.solo=false;}
   for(const t of tracks){
-    if(scheduleTrack(off,t,master,0,0,true))any=true;
+    if(scheduleTrack(off,t,master,0,headroom/sr,true))any=true;
   }
   for(const x of saved){x.t.mute=x.mute;x.t.solo=x.solo;}
   if(!any)return null;
-  const rendered=await off.startRendering();
+  const full=await off.startRendering();
+  const rendered=new OfflineAudioContext(2,1,sr)
+    .createBuffer(2,Math.max(1,full.length-headroom),sr);
+  for(let c=0;c<2;c++)
+    rendered.getChannelData(c).set(full.getChannelData(c).subarray(headroom));
   /* Final gain only, no limiter pumping: a hot mix is turned DOWN
      linearly to -1dB peak (never hard-clamped in the WAV encode),
      a quiet full mix is lifted at most +6dB. Single-track export
@@ -5894,7 +6191,7 @@ function openFxPreset(){
 }
 const AUTOPITCH_MODES=[
   {name:"ソフト",speed:35,hum:65},
-  {name:"ナチュラル",speed:45,hum:50},
+  {name:"ナチュラル",speed:42,hum:60},
   {name:"しっかり",speed:75,hum:20},
   {name:"ケロケロ",speed:100,hum:0,amt:100},
 ];
