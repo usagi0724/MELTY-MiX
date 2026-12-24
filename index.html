@@ -596,9 +596,9 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
   <div class="rec-time" id="recTime">0:00.0</div>
   <div class="meter rec-meter"><i id="recMeter"></i></div>
   <div class="rec-peak" id="recPeakDb">ピーク −∞ dB</div>
-  <p class="meter-scale"><span>入力レベル</span><span>緑の範囲（ピーク −12〜−6dB）が目安</span><span>0dB</span></p>
+  <p class="meter-scale"><span>入力レベル</span><span>緑の範囲（ピーク −12〜−6dB）が目安・ピーク表示が赤くなったら音割れ</span><span>0dB</span></p>
   <div class="rec-monitor">
-    <label class="mon-vol">入力ゲイン <input type="range" id="inputGain" min="-12" max="24" step="1" value="6" aria-label="マイク入力ゲイン（dB）"><output id="inputGainOut">+6 dB</output></label>
+    <label class="mon-vol">入力ゲイン <input type="range" id="inputGain" min="-12" max="24" step="1" value="0" aria-label="マイク入力ゲイン（dB）"><output id="inputGainOut">0 dB</output></label>
   </div>
   <div class="rec-monitor">
     <span style="font-size:12px;font-weight:500;color:var(--pink3)">モニター</span>
@@ -730,13 +730,13 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <input type="range" id="metroVol" min="0" max="100" value="70" aria-label="メトロノーム音量"></div>
   <p class="note" id="inputDeviceNote">入力デバイス：未取得（RECを押すとマイク許可後に表示されます）</p>
   <h3>マイク録音（音質・モニター）</h3>
-  <p class="hint" style="margin-bottom:8px">電話用の音声処理（エコー除去・ノイズ抑制・自動音量調整）は切って、音楽録音として無圧縮PCMで録ります。声が小さいときは入力ゲインを上げ、録音中のメーターでピークが−12〜−6dB（緑の範囲）に来るくらいが目安です。モニターは素の声を最短経路で返すので遅れが最小になります（完全なゼロにはできません。Bluetoothイヤホンは特に遅れるので有線推奨）。</p>
-  <div class="ctl"><div class="lab"><span>入力ゲイン（録音前・録音中に効きます）</span><output id="oInputGainSet">+6 dB</output></div>
-    <input type="range" id="inputGainSet" min="-12" max="24" step="1" value="6" aria-label="マイク入力ゲイン（dB）"></div>
+  <p class="hint" style="margin-bottom:8px">電話用の音声処理（エコー除去・ノイズ抑制・自動音量調整）は切って、音楽録音として無圧縮PCMで録ります。入力ゲインの既定は0dB（素のまま・音割れしにくい）です。声が小さいときだけ少しずつ上げ、録音中のピーク表示が−12〜−6dB（緑の範囲）に来るくらいを目安にしてください。ピークが0dB近くで赤くなると音が荒れるので、その場合はゲインを下げてください。モニターは素の声を最短経路で返すので遅れが最小になります（完全なゼロにはできません。Bluetoothイヤホンは特に遅れるので有線推奨）。</p>
+  <div class="ctl"><div class="lab"><span>入力ゲイン（録音前・録音中に効きます）</span><output id="oInputGainSet">0 dB</output></div>
+    <input type="range" id="inputGainSet" min="-12" max="24" step="1" value="0" aria-label="マイク入力ゲイン（dB）"></div>
   <div class="ctl"><div class="lab"><span>モニター音量（イヤホンへ返す自分の声）</span><output id="oMonitorVolSet">100%</output></div>
     <input type="range" id="monitorVolSet" min="0" max="150" value="100" aria-label="モニター音量"></div>
   <div class="btn-row">
-    <button class="small-btn set-toggle" id="btnNormalizeRec" aria-pressed="true">録音後ノーマライズ ON</button>
+    <button class="small-btn set-toggle" id="btnNormalizeRec" aria-pressed="false">録音後ノーマライズ OFF</button>
   </div>
   <div class="btn-row" role="group" aria-label="モニターモード">
     <span style="font-size:12.5px;font-weight:500;color:var(--sub);align-self:center">モニター</span>
@@ -744,7 +744,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <button class="small-btn mon-mode-btn" data-mode="dry" aria-pressed="true">ドライ（低遅延）</button>
     <button class="small-btn mon-mode-btn" data-mode="fx" aria-pressed="false">FX付き（遅延が増える場合あり）</button>
   </div>
-  <p class="note">ノーマライズは、録音後のクリップが小さすぎる場合だけピーク−3dBを上限に最大+12dBまで持ち上げます（音色は変えません）。モニターはOFF／ドライ（低遅延・素の声）／FX付き（リバーブ等込み・遅延が増える場合あり）の3択で、既定はドライです。ドライのときFXは再生時にかかります。</p>
+  <p class="note">ノーマライズは既定OFF（録ったままの音量・音質）です。ONにすると、録音後のクリップが小さすぎる場合だけピーク−6dBを上限に最大+6dBまで持ち上げます。モニターはOFF／ドライ（低遅延・素の声）／FX付き（リバーブ等込み・遅延が増える場合あり）の3択で、既定はドライです。ドライのときFXは再生時にかかります。</p>
   <div class="set-row">
     <label for="bpm">BPM</label><input type="number" id="bpm" min="40" max="240" step="1" value="120">
     <label for="keyRoot">キー</label>
@@ -793,6 +793,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <p class="diag-note diag-warn" hidden></p>
     <div class="btn-row">
       <button class="small-btn" id="btnDiagRefresh">再診断</button>
+      <button class="small-btn" id="btnRawTake">直近テイクの素WAV書き出し（音質比較用）</button>
       <button class="small-btn" id="btnDiagBackup">JSONバックアップ書き出し</button>
       <button class="small-btn" id="btnDiagRestore">JSONバックアップから復元</button>
     </div>
@@ -1022,9 +1023,10 @@ function toast(msg,ms){const el=$("toast");el.textContent=msg;el.classList.add("
    permission state) and distinguish errors by name instead of
    blaming the user's settings. On a plain HTTPS page opened
    directly (e.g. GitHub Pages index.html in Safari) both work. */
-const APP_VERSION="2026-12-24 mic-fix3";
+const APP_VERSION="2026-12-24 clean-audio1";
 const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）",
-  micAttempts:"未試行",capturePath:"未開始",recStage:"待機中"};
+  micAttempts:"未試行",capturePath:"未開始",recStage:"待機中",micRate:0,
+  rateInfo:"未取得（REC後に表示）",rateOk:null,takeInfo:"未録音",takeOk:null};
 function inIframe(){try{return window.self!==window.top;}catch(e){return true;}}
 function diagRows(){
   const md=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
@@ -1044,6 +1046,8 @@ function diagRows(){
     ["録音の状態／方式",diag.recStage+" / "+diag.capturePath,diag.lastMicError?false:null],
     ["直近のマイクエラー",micErr,diag.lastMicError?false:true],
     ["AudioContext（sampleRate／遅延実測）",diag.ctxInfo,null],
+    ["サンプルレート（マイク／エンジン）",diag.rateInfo,diag.rateOk],
+    ["直近テイク実測（方式・ピーク・音割れ）",diag.takeInfo,diag.takeOk],
   ];
 }
 function embeddedBlockSuspected(){
@@ -1243,7 +1247,7 @@ const state={
   pxPerSec:52,masterVol:1,masterPan:0,snap:true,follow:true,pinching:false,
   expanded:new Set(["pitch"]),userPresets:[],clipboard:null,fxDetailId:null,lastPlayStart:0,
   lyrics:"",beatsPerBar:4,countInBars:0,metroVol:0.7,
-  inputGainDb:6,monitorVol:1,normalizeRec:true,monitorMode:"dry",
+  inputGainDb:0,monitorVol:1,normalizeRec:false,monitorMode:"dry",
 };
 const bpm=()=>clamp(parseFloat($("bpm").value)||120,40,240);
 const beatSec=()=>60/bpm();
@@ -1360,6 +1364,16 @@ function buildDemo(){
 }
 
 /* ================= audio engine ================= */
+/* StereoPanner attenuates a MONO source by -3dB per ear at centre
+   (equal-power law), while a stereo source passes at unity. A dry
+   mono vocal therefore came out 3dB quieter than the backing, which
+   invited cranking the input gain into clipping. Compensate mono
+   clips in the true-bypass path only (see scheduleTrack). */
+function panCompGain(pan){return 1/Math.cos((1-Math.min(1,Math.abs(pan||0)))*Math.PI/4);}
+function applyMasterPan(){
+  if(!state.ctx||!state.masterPanNode)return;
+  state.masterPanNode.pan.setTargetAtTime(state.masterPan||0,state.ctx.currentTime,0.03);
+}
 function ensureCtx(){
   if(state.ctx)return state.ctx;
   const AC=window.AudioContext||window.webkitAudioContext;
@@ -1385,20 +1399,24 @@ function ensureCtx(){
   }catch(e){}
   try{
     const ms=v=>(typeof v==="number"&&isFinite(v))?(v*1000).toFixed(1)+"ms":"取得不可";
+    const latSum=(typeof ctx.baseLatency==="number"&&typeof ctx.outputLatency==="number")
+      ?" / モニター遅延の目安 約"+Math.round((ctx.baseLatency+ctx.outputLatency)*1000)+"ms":"";
     diag.ctxInfo=ctx.sampleRate+"Hz / baseLatency "+ms(ctx.baseLatency)
-      +" / outputLatency "+ms(ctx.outputLatency);
+      +" / outputLatency "+ms(ctx.outputLatency)+latSum;
     if(typeof updateDiagUI==="function")updateDiagUI();
   }catch(e){diag.ctxInfo="取得不可";}
+  /* Transparent master: gain -> pan -> analyser -> destination.
+     No always-on limiter/compressor: a DynamicsCompressor "limiter"
+     pumped and roughened loud passages even with every FX off.
+     Peaks are managed by sane gain staging (0dB input default,
+     clip lamp, no forced normalize) instead of processing. */
   state.master=ctx.createGain();state.master.gain.value=state.masterVol;
   state.masterPanNode=ctx.createStereoPanner?ctx.createStereoPanner():null;
   if(state.masterPanNode)state.masterPanNode.pan.value=state.masterPan||0;
-  const limiter=ctx.createDynamicsCompressor();
-  limiter.threshold.value=-1;limiter.ratio.value=20;limiter.knee.value=0;
-  limiter.attack.value=0.001;limiter.release.value=0.12;
   state.analyser=ctx.createAnalyser();state.analyser.fftSize=512;
-  if(state.masterPanNode){state.master.connect(state.masterPanNode);state.masterPanNode.connect(limiter);}
-  else state.master.connect(limiter);
-  limiter.connect(state.analyser);state.analyser.connect(ctx.destination);
+  if(state.masterPanNode){state.master.connect(state.masterPanNode);state.masterPanNode.connect(state.analyser);}
+  else state.master.connect(state.analyser);
+  state.analyser.connect(ctx.destination);
   return ctx;
 }
 const impulseCache={};
@@ -1609,8 +1627,9 @@ function buildChain(ctx,track,dest,offline){
   });
   const blend=clamp((track.fxBlend??100)/100,0,1);
   let dryGain=null,wetGain=null,fxOut=null;
+  const bypass=!activeIds.length||blend<=0;
   const modules={};
-  if(!activeIds.length||blend<=0){
+  if(bypass){
     /* TRUE BYPASS: no FX nodes in the path at all, the raw recording
        goes straight to pan -> fader. FX off = exactly the dry sound. */
     if(pan){input.connect(pan);pan.connect(gain);}
@@ -1634,13 +1653,16 @@ function buildChain(ctx,track,dest,offline){
     else fxOut.connect(gain);
   }
   gain.connect(analyser);analyser.connect(dest);
-  return {input,modules,pan,gain,analyser,preAnalyser,dryGain,wetGain,fxOut};
+  return {input,modules,pan,gain,analyser,preAnalyser,dryGain,wetGain,fxOut,
+    bypass,clipGains:[]};
 }
 function updateLive(t){
   if(!state.ctx||!t._nodes)return;
   const now=state.ctx.currentTime;
   t._nodes.gain.gain.setTargetAtTime(t.vol,now,0.03);
   if(t._nodes.pan)t._nodes.pan.pan.setTargetAtTime(t.pan,now,0.03);
+  if(t._clipGains)for(const cg of t._clipGains)
+    cg.node.gain.setTargetAtTime(cg.base*(cg.comp?panCompGain(t.pan):1),now,0.03);
   if(t._nodes.dryGain&&t._nodes.wetGain){
     if(state.fxBypassId===t.id){
       t._nodes.dryGain.gain.setTargetAtTime(1,now,0.015);
@@ -1669,7 +1691,7 @@ function stopSources(){
     for(const id in ch.modules)cleanupModule(ch.modules[id]);
   }
   state.chains=[];
-  for(const t of state.tracks){t._nodes=null;t._modules=null;t._analyser=null;t._preAnalyser=null;}
+  for(const t of state.tracks){t._nodes=null;t._modules=null;t._analyser=null;t._preAnalyser=null;t._clipGains=null;}
 }
 function currentPos(){
   if(!state.playing||!state.ctx)return state.playhead;
@@ -1678,7 +1700,7 @@ function currentPos(){
 function scheduleTrack(ctx,t,dest,fromPos,baseTime,offline){
   if(!audible(t))return 0;
   const chain=buildChain(ctx,t,dest,offline);
-  if(!offline){t._nodes={pan:chain.pan,gain:chain.gain,dryGain:chain.dryGain,wetGain:chain.wetGain,fxOut:chain.fxOut};t._modules=chain.modules;t._analyser=chain.analyser;t._preAnalyser=chain.preAnalyser;state.chains.push(chain);}
+  if(!offline){t._nodes={pan:chain.pan,gain:chain.gain,dryGain:chain.dryGain,wetGain:chain.wetGain,fxOut:chain.fxOut};t._modules=chain.modules;t._analyser=chain.analyser;t._preAnalyser=chain.preAnalyser;t._clipGains=chain.clipGains;state.chains.push(chain);}
   let count=0;
   for(const c of t.clips){
     if(!c.buffer||c.muted)continue;
@@ -1686,7 +1708,13 @@ function scheduleTrack(ctx,t,dest,fromPos,baseTime,offline){
     if(fromPos>=clipEnd)continue;
     const src=ctx.createBufferSource();src.buffer=c.buffer;
     src.playbackRate.value=Math.pow(2,t.voice/12);
-    const cg=ctx.createGain();cg.gain.value=c.gain;
+    /* dry mono clip + pan centre would lose 3dB/ear (see panCompGain);
+       restore it so FX-off / fader 0dB / pan centre = recorded level.
+       With FX active the chain sums to stereo (unity at centre), so
+       no compensation there. */
+    const comp=chain.bypass&&c.buffer.numberOfChannels===1&&!!chain.pan;
+    const cg=ctx.createGain();cg.gain.value=c.gain*(comp?panCompGain(t.pan):1);
+    chain.clipGains.push({node:cg,base:c.gain,comp});
     src.connect(cg);cg.connect(chain.input);
     const when=baseTime+Math.max(0,clipStart-fromPos);
     const off=c.trimS+Math.max(0,fromPos-clipStart);
@@ -2770,7 +2798,7 @@ function renderMixer(){
   const showPan=()=>{panVal.textContent=fmtPan(state.masterPan||0);panVal.classList.toggle("center",Math.round((state.masterPan||0)*100)===0);};
   const knob=makePanKnob(()=>state.masterPan||0,v=>{
     state.masterPan=v;showPan();
-    if(state.masterPanNode&&state.ctx)state.masterPanNode.pan.setTargetAtTime(v,state.ctx.currentTime,0.03);
+    applyMasterPan();
   },"マスター バランス（イヤホンの左右）");
   showPan();
   const fWrap=document.createElement("div");fWrap.className="fader-wrap";
@@ -3216,9 +3244,17 @@ function bufferToWavBlob(buffer){
   v.setUint32(24,sr,true);v.setUint32(28,sr*nCh*3,true);v.setUint16(32,nCh*3,true);v.setUint16(34,24,true);
   wstr(36,"data");v.setUint32(40,len*nCh*3,true);
   const chans=[];for(let c=0;c<nCh;c++)chans.push(buffer.getChannelData(c));
+  /* Float32 takes can hold peaks above 0dB; clamping them here would
+     bake distortion into the SAVED project even when the in-memory
+     take is clean. Scale the whole buffer down linearly instead
+     (level change only, no waveform damage). */
+  let peak=0;
+  for(let c=0;c<nCh;c++){const d=chans[c];
+    for(let i=0;i<len;i++){const a=d[i]<0?-d[i]:d[i];if(a>peak)peak=a;}}
+  const encGain=peak>0.999?0.999/peak:1;
   let o=44;
   for(let i=0;i<len;i++)for(let c=0;c<nCh;c++){
-    const s=clamp(chans[c][i],-1,1);
+    const s=clamp(chans[c][i]*encGain,-1,1);
     const n=Math.round(s<0?s*0x800000:s*0x7FFFFF);
     v.setUint8(o,n&0xFF);v.setUint8(o+1,(n>>8)&0xFF);v.setUint8(o+2,(n>>16)&0xFF);o+=3;
   }
@@ -3231,17 +3267,16 @@ function download(blob,filename){
   setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
 async function renderOffline(onlyTrack){
-  const total=totalDur(),sr=44100;
+  const total=totalDur();
+  /* render at the engine/device rate: forcing 44.1kHz resampled every
+     48kHz recording on export for no benefit */
+  const sr=(state.ctx&&state.ctx.sampleRate)||48000;
   const off=new OfflineAudioContext(2,Math.ceil(total*sr),sr);
   const master=off.createGain();master.gain.value=onlyTrack?1:state.masterVol;
-  const limiter=off.createDynamicsCompressor();
-  limiter.threshold.value=-1;limiter.ratio.value=20;limiter.knee.value=0;
-  limiter.attack.value=0.001;limiter.release.value=0.12;
   if(off.createStereoPanner&&!onlyTrack){
     const mp=off.createStereoPanner();mp.pan.value=state.masterPan||0;
-    master.connect(mp);mp.connect(limiter);
-  }else master.connect(limiter);
-  limiter.connect(off.destination);
+    master.connect(mp);mp.connect(off.destination);
+  }else master.connect(off.destination);
   let any=false;
   const tracks=onlyTrack?[onlyTrack]:state.tracks;
   const saved=state.tracks.map(t=>({t,mute:t.mute,solo:t.solo}));
@@ -3252,19 +3287,21 @@ async function renderOffline(onlyTrack){
   for(const x of saved){x.t.mute=x.mute;x.t.solo=x.solo;}
   if(!any)return null;
   const rendered=await off.startRendering();
-  /* final-stage loudness: recordings keep peak headroom, the export
-     is lifted so the mix is not quiet (peak -1dB, max +12dB) */
+  /* Final gain only, no limiter pumping: a hot mix is turned DOWN
+     linearly to -1dB peak (never hard-clamped in the WAV encode),
+     a quiet full mix is lifted at most +6dB. Single-track export
+     is never lifted: it stays exactly as recorded/mixed. */
   let peak=0;
   for(let c=0;c<rendered.numberOfChannels;c++){
     const d=rendered.getChannelData(c);
     for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a;}
   }
-  if(peak>0.01&&peak<0.89){
-    const g=Math.min(0.89/peak,4);
-    if(g>1.03)for(let c=0;c<rendered.numberOfChannels;c++){
-      const d=rendered.getChannelData(c);
-      for(let i=0;i<d.length;i++)d[i]*=g;
-    }
+  let g=1;
+  if(peak>0.89)g=0.89/peak;
+  else if(!onlyTrack&&peak>0.01&&peak<0.5)g=Math.min(0.89/peak,2);
+  if(Math.abs(g-1)>0.01)for(let c=0;c<rendered.numberOfChannels;c++){
+    const d=rendered.getChannelData(c);
+    for(let i=0;i<d.length;i++)d[i]*=g;
   }
   return rendered;
 }
@@ -3325,6 +3362,7 @@ async function saveProject(){
       masterVol:state.masterVol,masterPan:state.masterPan||0,playhead:state.playhead,pxPerSec:state.pxPerSec,
       lyrics:state.lyrics||"",beatsPerBar:state.beatsPerBar,countInBars:state.countInBars,metroVol:state.metroVol,
       inputGainDb:state.inputGainDb,monitorVol:state.monitorVol,normalizeRec:state.normalizeRec,monitorMode:state.monitorMode,
+      audioCleanV:1,
       tracks:[],buffers:bufferPool,
       userPresets:state.userPresets.map(p=>({name:p.name,proc:p.proc,outDb:p.outDb||0}))};
     for(const t of state.tracks){
@@ -3378,13 +3416,17 @@ async function loadProject(file){
     if(data.key)$("keyRoot").value=data.key;
     if(data.scale)$("keyScale").value=data.scale;
     state.masterVol=data.masterVol??1;state.masterPan=clamp(data.masterPan||0,-1,1);
-    if(state.masterPanNode)state.masterPanNode.pan.value=state.masterPan;
+    applyMasterPan();
     state.lyrics=typeof data.lyrics==="string"?data.lyrics:"";
     state.beatsPerBar=[2,3,4,6].includes(data.beatsPerBar)?data.beatsPerBar:4;
     state.countInBars=[0,1,2].includes(data.countInBars)?data.countInBars:0;
     state.metroVol=clamp(data.metroVol??0.7,0,1);
-    state.inputGainDb=clamp(data.inputGainDb??6,-12,24);state.monitorVol=clamp(data.monitorVol??1,0,1.5);
-    state.normalizeRec=data.normalizeRec!==false;state.monitorMode=["off","dry","fx"].includes(data.monitorMode)?data.monitorMode:(data.monitorFx?"fx":"dry");syncRecSettingsUI();
+    /* clean-audio migration: projects saved before this fix carry the
+       old +6dB input default + forced normalize that roughened takes;
+       reset both once. Re-raising them afterwards persists (audioCleanV). */
+    const cleanV=data.audioCleanV>=1;
+    state.inputGainDb=cleanV?clamp(data.inputGainDb??0,-12,24):0;state.monitorVol=clamp(data.monitorVol??1,0,1.5);
+    state.normalizeRec=cleanV?data.normalizeRec===true:false;state.monitorMode=["off","dry","fx"].includes(data.monitorMode)?data.monitorMode:(data.monitorFx?"fx":"dry");syncRecSettingsUI();
     $("masterVol").value=Math.round(state.masterVol*100);
     if(state.master)state.master.gain.value=state.masterVol;
     const ctx=ensureCtx();
@@ -3456,7 +3498,9 @@ async function loadProject(file){
    PCM (AudioWorklet first, ScriptProcessor fallback, Float32 chunks)
    instead of MediaRecorder's low-bitrate compressed audio.
    MediaRecorder (256kbps) remains only as a last fallback.
-   Signal: mic -> inputGain -> {analyser, PCM capture, monitor}.
+   Signal: mic -> inputGain (default 0dB, bit-transparent Float32
+   capture, no saturation/normalize/limiter unless user enables)
+   -> {analyser, PCM capture, monitor}.
    Monitor default is the shortest path inputGain -> monitorOut ->
    destination (dry voice, minimum latency); the track FX chain is
    only inserted in FX monitor mode. Monitor is output-only and is
@@ -3468,6 +3512,7 @@ const rec={stream:null,recorder:null,chunks:[],startAt:0,analyser:null,into:null
   srcNode:null,floatBuf:null,monitorOn:true,cachedStream:null,counting:false,countCancel:false,
   inputGain:null,captureNode:null,captureMute:null,pcmChunks:[],pcmLen:0,peakHold:0,peakShownAt:0,
   pcmPending:null,pcmPendingFill:0,workletPromise:null,workletFailed:false,
+  takePeak:0,clipSamples:0,flushing:false,stopping:false,lastDrawAt:0,
   constraintLevel:0,startToken:0,watchdog:0,
   monitorIn:null,monitorOut:null,monitorModules:null};
 function setAutoScroll(on,announce){
@@ -3580,15 +3625,18 @@ function showRecbar(track){
   $("recTitle").textContent="● 録音中";
   $("recSub").textContent="録音先：「"+track.name+"」に新しいクリップとして追加（既存の音源は上書きされません）";
   rec.monitorOn=state.monitorMode!=="off";syncRecSettingsUI();setAutoScroll(state.follow,false);
-  rec.peakHold=0;const pk=$("recPeakDb");if(pk){pk.textContent="ピーク −∞ dB";pk.classList.remove("clip");}
+  rec.peakHold=0;rec.takePeak=0;rec.clipSamples=0;
+  const pk=$("recPeakDb");if(pk){pk.textContent="ピーク −∞ dB";pk.classList.remove("clip");}
   $("btnRecStop").disabled=false;$("btnRecStop").style.opacity=1;
   $("recbar").classList.add("show");
 }
 /* ---- raw PCM capture helpers ----
    Samples accumulate into 8192-sample Float32 chunks: fully
-   uncompressed, quality first. A soft knee above 0.95 only tames
-   samples that would otherwise hard-clip; everything below is
-   bit-transparent. No noise reduction or other processing. */
+   uncompressed and BIT-TRANSPARENT. The previous soft-knee tanh
+   saturation above 0.95, combined with the old +6dB default input
+   gain, distorted every loud note -- that was the roughness.
+   Float32 keeps headroom above 0dB, so nothing is shaped here;
+   peak/clip are only MEASURED for the clip lamp and diagnostics. */
 function pushPcmFloat(d){
   if(!rec.pcmPending){rec.pcmPending=new Float32Array(8192);rec.pcmPendingFill=0;}
   let i=0;
@@ -3596,9 +3644,9 @@ function pushPcmFloat(d){
     const room=rec.pcmPending.length-rec.pcmPendingFill;
     const n=Math.min(room,d.length-i);
     for(let j=0;j<n;j++){
-      let v=d[i+j];
-      const a=Math.abs(v);
-      if(a>0.95)v=(v<0?-1:1)*(0.95+0.05*Math.tanh((a-0.95)/0.05));
+      const v=d[i+j],a=v<0?-v:v;
+      if(a>rec.takePeak)rec.takePeak=a;
+      if(a>=0.999)rec.clipSamples++;
       rec.pcmPending[rec.pcmPendingFill+j]=v;
     }
     rec.pcmPendingFill+=n;i+=n;
@@ -3626,9 +3674,20 @@ function ensureWorklet(ctx){
     rec.workletFailed=true;
     return Promise.reject(new Error("AudioWorklet unavailable"));
   }
+  /* Batch 2048 samples (~43ms) per message: posting every 128-sample
+     render quantum meant ~375 postMessages/sec plus a copy each on
+     the main thread, competing with waveform drawing and risking
+     dropouts (crackle). Monitor latency is unaffected (separate
+     path). A 'flush' message returns the partial tail on stop. */
   const code="class MeltyPcmCapture extends AudioWorkletProcessor{"
-    +"process(inputs){const ch=inputs[0]&&inputs[0][0];"
-    +"if(ch&&ch.length)this.port.postMessage(ch.slice(0));return true;}}"
+    +"constructor(){super();this.buf=new Float32Array(2048);this.fill=0;"
+    +"this.port.onmessage=()=>{if(this.fill>0){"
+    +"this.port.postMessage(this.buf.slice(0,this.fill));this.fill=0;}};}"
+    +"process(inputs){const ch=inputs[0]&&inputs[0][0];if(!ch)return true;"
+    +"let i=0;while(i<ch.length){const n=Math.min(this.buf.length-this.fill,ch.length-i);"
+    +"this.buf.set(ch.subarray(i,i+n),this.fill);this.fill+=n;i+=n;"
+    +"if(this.fill>=this.buf.length){this.port.postMessage(this.buf);"
+    +"this.buf=new Float32Array(2048);this.fill=0;}}return true;}}"
     +"registerProcessor('melty-pcm-capture',MeltyPcmCapture);";
   const url=URL.createObjectURL(new Blob([code],{type:"application/javascript"}));
   rec.workletPromise=ctx.audioWorklet.addModule(url)
@@ -3648,12 +3707,16 @@ function ensureWorklet(ctx){
    level that worked is remembered, so later REC taps start there
    (inside the tap gesture) instead of re-failing first. */
 const MIC_CONSTRAINT_LEVELS=[
-  {label:"音楽用（処理OFF・48kHz理想）",
+  /* No sampleRate constraint: forcing 48kHz while the AudioContext
+     runs at the hardware rate (or vice versa) inserts a resampler
+     in the capture path. Leaving it unset lets mic and engine share
+     the device rate; the actual rates are shown in diagnostics. */
+  {label:"音楽用（処理OFF・モノラル）",
    c:{audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},
-     autoGainControl:{ideal:false},sampleRate:{ideal:48000},channelCount:{ideal:1}}}},
+     autoGainControl:{ideal:false},voiceIsolation:{ideal:false},channelCount:{ideal:1}}}},
   {label:"音楽用（処理OFFのみ）",
    c:{audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},
-     autoGainControl:{ideal:false}}}},
+     autoGainControl:{ideal:false},voiceIsolation:{ideal:false}}}},
   {label:"標準（audio:true）",c:{audio:true}},
 ];
 function micTimeoutError(what,ms){
@@ -3880,7 +3943,6 @@ function drawLiveWave(){
 }
 function recFrame(pos){
   rec.liveEnd=pos;
-  $("recTime").textContent=fmt(Math.max(0,pos-rec.playheadAtStart));
   if(rec.analyser){
     let peak=0;
     if(rec.floatBuf&&rec.analyser.getFloatTimeDomainData){
@@ -3891,27 +3953,38 @@ function recFrame(pos){
       rec.analyser.getByteTimeDomainData(d);
       for(let i=0;i<d.length;i++)peak=Math.max(peak,Math.abs(d[i]-128)/128);
     }
-    peak=clamp(peak,0,1);
+    /* peak is NOT clamped: >0dB must be visible, not hidden at 0.0.
+       takePeak (measured in the capture path) is the ground truth. */
     if(pos>rec.lastPeakT+0.008){
-      rec.peaks.push({t:pos,peak});
+      rec.peaks.push({t:pos,peak:clamp(peak,0,1)});
       rec.lastPeakT=pos;
     }
-    $("recMeter").style.width=Math.round(peak*100)+"%";
-    if(peak>rec.peakHold)rec.peakHold=peak;
+    rec.peakHold=Math.max(rec.peakHold,peak,rec.takePeak||0);
     const nowMs=performance.now();
     if(nowMs-rec.peakShownAt>120){
       rec.peakShownAt=nowMs;
+      $("recTime").textContent=fmt(Math.max(0,pos-rec.playheadAtStart));
+      $("recMeter").style.width=Math.round(clamp(peak,0,1)*100)+"%";
       const pk=$("recPeakDb");
       if(pk){
         const db=rec.peakHold>0.0001?20*Math.log10(rec.peakHold):-Infinity;
-        pk.textContent="ピーク "+(isFinite(db)?(db>0?"+":"")+db.toFixed(1):"−∞")+" dB";
-        pk.classList.toggle("clip",rec.peakHold>=0.99);
+        const clipped=rec.peakHold>=0.99||rec.clipSamples>0;
+        pk.textContent="ピーク "+(isFinite(db)?(db>0?"+":"")+db.toFixed(1):"−∞")+" dB"
+          +(clipped?" ⚠音割れ":"");
+        pk.classList.toggle("clip",clipped);
       }
     }
   }
-  extendTimeline(pos);
-  positionLiveClip();
-  drawLiveWave();
+  /* Throttle timeline/waveform DOM work to ~15fps while recording:
+     full redraw + lane queries every rAF starved the capture path
+     on the main thread and caused crackle/dropouts. */
+  const nowMs2=performance.now();
+  if(nowMs2-rec.lastDrawAt>66){
+    rec.lastDrawAt=nowMs2;
+    extendTimeline(pos);
+    positionLiveClip();
+    drawLiveWave();
+  }
 }
 async function startRecording(streamPromise,track,startPosAtTap,token){
   if(rec.active)return true;
@@ -3937,6 +4010,7 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
       +" / エコー除去 "+yn(s.echoCancellation)+" / ノイズ抑制 "+yn(s.noiseSuppression)
       +" / 自動音量 "+yn(s.autoGainControl);
     diag.micSettingsOk=!(s.echoCancellation||s.noiseSuppression||s.autoGainControl);
+    diag.micRate=s.sampleRate||0;
     if(idn)idn.textContent="入力デバイス："+micLabel+"（"+diag.micSettings+"）";
   }catch(e){diag.micSettings="取得不可";diag.micSettingsOk=null;}
   updateDiagUI();
@@ -3949,6 +4023,19 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
     const e=new Error("AudioContextを作成できませんでした");
     e.name="AudioContextError";throw e; /* stream stays cached */
   }
+  /* Sample-rate truth for diagnostics: mic vs engine. A low mic rate
+     (e.g. 16kHz) means a Bluetooth headset in phone-call (HFP) mode
+     -- narrowband and rough no matter what the app does. */
+  if(diag.micRate){
+    const low=diag.micRate<32000;
+    diag.rateInfo="マイク "+diag.micRate+"Hz / エンジン "+ctx.sampleRate+"Hz"
+      +(diag.micRate===ctx.sampleRate?"（一致・変換なし）":"（ブラウザが変換）")
+      +(low?" ⚠低レート：Bluetooth通話モードの可能性。有線イヤホン＋本体マイク推奨":"");
+    diag.rateOk=!low&&diag.micRate===ctx.sampleRate;
+  }else{
+    diag.rateInfo="マイク不明 / エンジン "+ctx.sampleRate+"Hz";diag.rateOk=null;
+  }
+  updateDiagUI();
   if(ctx.state!=="running"){
     /* iOS: resume() outside the gesture (e.g. after a long permission
        prompt) can stay pending forever, and state can be
@@ -4000,11 +4087,12 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
   rec.inputGain=ctx.createGain();
   rec.inputGain.gain.value=dbToGain(state.inputGainDb);
   rec.srcNode.connect(rec.inputGain);
-  rec.analyser=ctx.createAnalyser();rec.analyser.fftSize=2048;
+  rec.analyser=ctx.createAnalyser();rec.analyser.fftSize=1024;
   rec.floatBuf=new Float32Array(rec.analyser.fftSize);
   rec.inputGain.connect(rec.analyser);
   rec.chunks=[];rec.pcmChunks=[];rec.pcmLen=0;rec.pcmPending=null;rec.pcmPendingFill=0;
-  rec.peakHold=0;rec.recorder=null;rec.captureNode=null;
+  rec.peakHold=0;rec.takePeak=0;rec.clipSamples=0;rec.flushing=false;rec.stopping=false;
+  rec.recorder=null;rec.captureNode=null;
   /* Primary: AudioWorklet raw PCM on the audio thread (no lossy
      compression, no main-thread dropouts). Init is awaited BEFORE
      playback starts so backing and voice stay in sync; a short
@@ -4014,7 +4102,7 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
     await withTimeout(ensureWorklet(ctx),1200,"AudioWorklet準備");
     const node=new AudioWorkletNode(ctx,"melty-pcm-capture",
       {numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
-    node.port.onmessage=e=>{if(rec.active)pushPcmFloat(e.data);};
+    node.port.onmessage=e=>{if(rec.active||rec.flushing)pushPcmFloat(e.data);};
     rec.captureNode=node;
     diag.capturePath="AudioWorklet 無圧縮PCM";
   }catch(e){
@@ -4029,9 +4117,11 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
   }
   if(!rec.captureNode&&ctx.createScriptProcessor){
     /* fallback: ScriptProcessor raw PCM (still uncompressed) */
-    rec.captureNode=ctx.createScriptProcessor(1024,1,1);
+    /* 4096-sample buffer: capture-only latency, monitor unaffected;
+       far fewer main-thread interrupts than 1024, so no dropouts */
+    rec.captureNode=ctx.createScriptProcessor(4096,1,1);
     rec.captureNode.onaudioprocess=e=>{
-      if(rec.active)pushPcmFloat(e.inputBuffer.getChannelData(0));
+      if(rec.active||rec.flushing)pushPcmFloat(e.inputBuffer.getChannelData(0));
     };
     diag.capturePath="ScriptProcessor 無圧縮PCM";
   }
@@ -4084,11 +4174,18 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
 
 function stopRecording(){
   if(rec.active){
+    if(rec.stopping)return;
+    rec.stopping=true;
     rec.endPos=currentPos(); // same clock as live waveform
     rec.active=false;
     disconnectMonitor(); // monitor cut immediately; no mic sound after stop
     if(rec.recorder&&rec.recorder.state==="recording"){
       rec.recorder.stop(); // onstop -> finishRecording
+    }else if(rec.captureNode&&rec.captureNode.port){
+      /* ask the worklet for its partial tail, then finish */
+      rec.flushing=true;
+      try{rec.captureNode.port.postMessage("flush");}catch(e){}
+      setTimeout(()=>{rec.flushing=false;finishRecording();},90);
     }else{
       finishRecording(); // PCM path: samples are already in memory
     }
@@ -4154,27 +4251,49 @@ async function finishRecording(){
     }else{
       buf=await ctx.decodeAudioData(await blob.arrayBuffer());
     }
-    /* gentle normalize: only lift a too-quiet take (peak below -6dB),
-       capped at peak -3dB / +12dB so the voice sits next to the
-       backing without clipping or changing its character */
-    let normDb=0;
-    if(state.normalizeRec){
-      let peak=0;
+    /* Measure the raw take first (diagnostics + clip warning).
+       Normalize is OFF by default and, when enabled, only lifts a
+       genuinely quiet take (peak below -12dB) to at most -6dB peak /
+       +6dB: the old -3dB/+12dB lift also raised the noise floor and
+       pushed peaks into the old master limiter. */
+    let rawPeak=0,rawClip=rec.clipSamples||0;
+    for(let c=0;c<buf.numberOfChannels;c++){
+      const d=buf.getChannelData(c);
+      for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>rawPeak)rawPeak=a;}
+    }
+    if(!pcmLen){ /* MediaRecorder fallback: count clipped samples here */
+      rawClip=0;
       for(let c=0;c<buf.numberOfChannels;c++){
         const d=buf.getChannelData(c);
-        for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>peak)peak=a;}
-      }
-      if(peak>0.001&&peak<0.5){
-        const g=Math.min(0.708/peak,4);
-        if(g>1.05){
-          for(let c=0;c<buf.numberOfChannels;c++){
-            const d=buf.getChannelData(c);
-            for(let i=0;i<d.length;i++)d[i]*=g;
-          }
-          normDb=20*Math.log10(g);
-        }
+        for(let i=0;i<d.length;i++)if(Math.abs(d[i])>=0.999)rawClip++;
       }
     }
+    /* keep the untouched take for stage-by-stage A/B (raw WAV export
+       in diagnostics): clone only if normalize is about to mutate it */
+    rec.lastTakeBuffer=buf;
+    let normDb=0;
+    if(state.normalizeRec&&rawPeak>0.001&&rawPeak<0.25){
+      const clone=new OfflineAudioContext(buf.numberOfChannels,1,buf.sampleRate)
+        .createBuffer(buf.numberOfChannels,buf.length,buf.sampleRate);
+      for(let c=0;c<buf.numberOfChannels;c++)
+        clone.getChannelData(c).set(buf.getChannelData(c));
+      rec.lastTakeBuffer=clone;
+      const g=Math.min(0.5/rawPeak,2);
+      if(g>1.05){
+        for(let c=0;c<buf.numberOfChannels;c++){
+          const d=buf.getChannelData(c);
+          for(let i=0;i<d.length;i++)d[i]*=g;
+        }
+        normDb=20*Math.log10(g);
+      }
+    }
+    const rawDb=rawPeak>0.0001?20*Math.log10(rawPeak):-Infinity;
+    diag.takeInfo=diag.capturePath+" / "+buf.sampleRate+"Hz / ピーク "
+      +(isFinite(rawDb)?(rawDb>0?"+":"")+rawDb.toFixed(1):"−∞")+"dB"
+      +(rawClip>0?" / ⚠音割れ "+rawClip+"サンプル":" / 音割れなし")
+      +(normDb>0?" / ノーマライズ+"+normDb.toFixed(1)+"dB":" / 無加工");
+    diag.takeOk=rawClip===0&&rawPeak<0.99;
+    updateDiagUI();
     // make the confirmed clip length match the live display exactly
     let trimE=0;
     if(span!==null){
@@ -4198,7 +4317,10 @@ async function finishRecording(){
     if(state.follow)setScrollLeft(Math.max(0,state.playhead*state.pxPerSec));
     toast("テイク "+takeNo+" を追加しました（"+fmt(clipDur(c))
       +(normDb>0?"・小さかったので+"+normDb.toFixed(1)+"dB持ち上げ":"")
-      +"）。重ねて録る・ドラッグでずらす・分割やトリミングができます。",5200);
+      +"）。"
+      +(rawClip>0||rawPeak>=0.99
+        ?"⚠音割れしています。入力ゲインを下げて（ピーク−12〜−6dB目安）録り直すとクリアになります。"
+        :"重ねて録る・ドラッグでずらす・分割やトリミングができます。"),6200);
   }catch(e){
     toast("録音データを変換できませんでした。Safariで開き直して試してください。",5500);
     cleanupEmpty();
@@ -4414,6 +4536,7 @@ function recordFromState(id,meta){
     selectedIndex:Math.max(0,state.tracks.findIndex(t=>t.id===state.selectedId)),
     lyrics:state.lyrics||"",beatsPerBar:state.beatsPerBar||4,countInBars:state.countInBars||0,metroVol:state.metroVol??0.7,
     inputGainDb:state.inputGainDb,monitorVol:state.monitorVol,normalizeRec:state.normalizeRec,monitorMode:state.monitorMode,
+    audioCleanV:1,
     durationSec:totalDurBase(),trackCount:state.tracks.length,
     userPresets:state.userPresets.map(p=>({name:p.name,proc:p.proc,outDb:p.outDb||0})),
     tracks,blobIds};
@@ -4471,13 +4594,14 @@ async function applyRecord(rec){
   if(rec.key)$("keyRoot").value=rec.key;
   if(rec.scale)$("keyScale").value=rec.scale;
   state.masterVol=rec.masterVol??1;state.masterPan=clamp(rec.masterPan||0,-1,1);
-  if(state.masterPanNode)state.masterPanNode.pan.value=state.masterPan;
+  applyMasterPan();
   state.lyrics=typeof rec.lyrics==="string"?rec.lyrics:"";
   state.beatsPerBar=[2,3,4,6].includes(rec.beatsPerBar)?rec.beatsPerBar:4;
   state.countInBars=[0,1,2].includes(rec.countInBars)?rec.countInBars:0;
   state.metroVol=clamp(rec.metroVol??0.7,0,1);
-  state.inputGainDb=clamp(rec.inputGainDb??6,-12,24);state.monitorVol=clamp(rec.monitorVol??1,0,1.5);
-  state.normalizeRec=rec.normalizeRec!==false;state.monitorMode=["off","dry","fx"].includes(rec.monitorMode)?rec.monitorMode:(rec.monitorFx?"fx":"dry");syncRecSettingsUI();
+  const cleanV=rec.audioCleanV>=1; /* see loadProject: one-time reset of old +6dB/normalize */
+  state.inputGainDb=cleanV?clamp(rec.inputGainDb??0,-12,24):0;state.monitorVol=clamp(rec.monitorVol??1,0,1.5);
+  state.normalizeRec=cleanV?rec.normalizeRec===true:false;state.monitorMode=["off","dry","fx"].includes(rec.monitorMode)?rec.monitorMode:(rec.monitorFx?"fx":"dry");syncRecSettingsUI();
   $("masterVol").value=Math.round(state.masterVol*100);
   if(state.master)state.master.gain.value=state.masterVol;
   state.pxPerSec=clamp(rec.pxPerSec||52,6,160);
@@ -4573,7 +4697,8 @@ async function createNewProject(){
   state.selectedId=null;state.selectedClipId=null;
   state.playhead=0;state.pxPerSec=52;$("zoom").value=52;
   $("bpm").value=120;$("keyRoot").value="A";$("keyScale").value="minor";
-  state.lyrics="";state.beatsPerBar=4;state.countInBars=0;state.metroVol=0.7;state.masterVol=1;state.masterPan=0;syncRecSettingsUI();
+  state.lyrics="";state.beatsPerBar=4;state.countInBars=0;state.metroVol=0.7;state.masterVol=1;state.masterPan=0;
+  state.inputGainDb=0;state.normalizeRec=false;applyMasterPan();syncRecSettingsUI();
   $("masterVol").value=100;syncSettingsUI();resetHistory();
   $("projectNameInput").value=name;
   renderTracks();syncInspector();renderProcRack();updatePlayheads();updateTime();
@@ -4859,7 +4984,8 @@ async function exportProjectById(id){
       bpm:rec.bpm,key:rec.key,scale:rec.scale,masterVol:rec.masterVol,masterPan:rec.masterPan||0,
       playhead:rec.playhead||0,pxPerSec:rec.pxPerSec||52,lyrics:rec.lyrics||"",
       beatsPerBar:rec.beatsPerBar||4,countInBars:rec.countInBars||0,metroVol:rec.metroVol??0.7,
-      inputGainDb:rec.inputGainDb??6,monitorVol:rec.monitorVol??1,normalizeRec:rec.normalizeRec!==false,monitorMode:rec.monitorMode||(rec.monitorFx?"fx":"dry"),
+      inputGainDb:rec.inputGainDb??0,monitorVol:rec.monitorVol??1,normalizeRec:rec.normalizeRec===true,monitorMode:rec.monitorMode||(rec.monitorFx?"fx":"dry"),
+      audioCleanV:rec.audioCleanV||0,
       userPresets:rec.userPresets||[],buffers,
       tracks:(rec.tracks||[]).map(td=>({...td,clips:(td.clips||[]).map(cd=>({
         name:cd.name,offset:cd.offset,trimS:cd.trimS,trimE:cd.trimE,gain:cd.gain,
@@ -5173,7 +5299,7 @@ function init(){
   });
   $("btnNormalizeRec").onclick=()=>{
     state.normalizeRec=!state.normalizeRec;syncRecSettingsUI();
-    toast(state.normalizeRec?"録音後ノーマライズON：小さいテイクだけ自動で持ち上げます。":"録音後ノーマライズOFF：録ったままの音量で取り込みます。");
+    toast(state.normalizeRec?"録音後ノーマライズON：小さいテイクだけ最大+6dB持ち上げます。":"録音後ノーマライズOFF：録ったままの音量・音質で取り込みます（クリアさ優先）。");
   };
   syncRecSettingsUI();
   $("btnCopyClip").onclick=copyClip;
@@ -5425,6 +5551,18 @@ function init(){
   $("btnDiagRefresh").onclick=diagRefresh;
   $("btnDiagRefreshLib").onclick=diagRefresh;
   $("btnDiagBackup").onclick=()=>saveProject();
+  const rawBtn=$("btnRawTake");
+  if(rawBtn)rawBtn.onclick=()=>{
+    /* Stage comparison: this WAV is the recorded PCM exactly as
+       captured (no FX, no master, no normalize). If it is clean but
+       in-app playback is rough, the playback path is at fault; if
+       this is rough too, it happened at capture/input. */
+    if(typeof rec==="undefined"||!rec.lastTakeBuffer){
+      toast("まだテイクがありません。先にRECで録音してください。");return;
+    }
+    download(bufferToWavBlob(rec.lastTakeBuffer),"melty-mix-raw-take.wav");
+    toast("素のテイクWAV（24bit・無加工）を書き出しました。アプリ内再生と聞き比べてください。",6000);
+  };
   $("btnDiagRestore").onclick=()=>$("fileProject").click();
   $("btnDiagRestoreLib").onclick=()=>$("fileProject").click();
   refreshDiag();
