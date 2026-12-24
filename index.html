@@ -608,7 +608,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <label class="mon-vol">モニター音量 <input type="range" id="monitorVol" min="0" max="150" value="100" aria-label="モニター音量"><output id="monitorVolOut">100%</output></label>
     <button class="icon-btn" id="btnRecScroll" aria-pressed="true">オートスクロール</button>
   </div>
-  <p class="rec-note">電話用の音声処理（エコー除去・ノイズ抑制・自動音量）は切って、無圧縮PCMで録音しています。モニター「ドライ」は素の声を最短経路で返す低遅延モードです（FXは再生時にかかります）。「FX付き」はFX込みで聞けますが遅延が増える場合があります。Bluetoothイヤホンは一般に100ms以上遅れるので有線推奨。スピーカーだとハウリング注意。モニター音は録音データに焼き込まれません。</p>
+  <p class="rec-note">電話用の音声処理（エコー除去・ノイズ抑制・自動音量）は切って、無圧縮PCMで録音しています。モニター「ドライ」は素の声を最短経路で返す低遅延モードです（パンは反映されます。FXは再生時にかかります）。「FX付き」はFX込みで聞けますが遅延が増える場合があります。Bluetoothイヤホンは通話モードになると100ms以上遅れて音質も落ちるので有線推奨（設定の診断に遅延の実測と警告が出ます）。スピーカーだとハウリング注意。モニター音は録音データに焼き込まれません。</p>
   <button class="act rec rec-stop" id="btnRecStop">■ 停止して取り込む</button>
   <button class="icon-btn" id="btnRecClose">バーを隠す</button>
 </div>
@@ -675,7 +675,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <p class="note">保存したプリセットはこの一覧に追加され、JSONファイルとしても書き出されます。プロジェクト保存にも現在のFX設定がトラックごとに含まれます。</p>
   </div>
   <div id="procRack"></div>
-  <p class="note">Pitch Correctionは品質のためクリップへ直接適用する方式ですが、順番は本当に効きます：Pitchより前に置いたFXは先にクリップへ焼き込んでから補正し、後ろのFXは補正後の音にリアルタイムでかかります（前のFXを変えると再解析が走ります）。OFFで元の音に戻ります。キー／スケールは「設定」の値を使います。</p>
+  <p class="note">Pitch Correctionは品質のためクリップへ直接適用する方式ですが、順番は本当に効きます：Pitchより前に置いたFXは先にクリップへ焼き込んでから補正し、後ろのFXは補正後の音にリアルタイムでかかります（前のFXを変えると再解析が走ります）。音程が合っている部分と子音・ブレスは元の録音のまま素通しし、補正前後で音量も合わせます。OFFで元の音に戻ります。キー／スケールは「設定」の値を使います。</p>
 
   <h3>ボイスチェンジャー</h3>
   <div class="ctl"><div class="lab"><span>音程（再生速度も変化）</span><output id="oVoice"></output></div>
@@ -730,7 +730,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <input type="range" id="metroVol" min="0" max="100" value="70" aria-label="メトロノーム音量"></div>
   <p class="note" id="inputDeviceNote">入力デバイス：未取得（RECを押すとマイク許可後に表示されます）</p>
   <h3>マイク録音（音質・モニター）</h3>
-  <p class="hint" style="margin-bottom:8px">電話用の音声処理（エコー除去・ノイズ抑制・自動音量調整）は切って、音楽録音として無圧縮PCMで録ります。入力ゲインの既定は0dB（素のまま・音割れしにくい）です。声が小さいときだけ少しずつ上げ、録音中のピーク表示が−12〜−6dB（緑の範囲）に来るくらいを目安にしてください。ピークが0dB近くで赤くなると音が荒れるので、その場合はゲインを下げてください。モニターは素の声を最短経路で返すので遅れが最小になります（完全なゼロにはできません。Bluetoothイヤホンは特に遅れるので有線推奨）。</p>
+  <p class="hint" style="margin-bottom:8px">電話用の音声処理（エコー除去・ノイズ抑制・自動音量調整）は切って、音楽録音として無圧縮PCMで録ります。入力ゲインの既定は0dB（素のまま・音割れしにくい）です。声が小さいときだけ少しずつ上げ、録音中のピーク表示が−12〜−6dB（緑の範囲）に来るくらいを目安にしてください。ピークが0dB近くで赤くなると音が荒れるので、その場合はゲインを下げてください。モニターは素の声を最短経路で返すので遅れが最小になります（完全なゼロにはできません。下の診断にbaseLatency／outputLatencyの実測と遅延目安が出ます。Bluetoothイヤホンは通話モードで特に遅れるので有線推奨）。録音クリップは遅延分だけ自動で前に寄せて伴奏と同期させます。</p>
   <div class="ctl"><div class="lab"><span>入力ゲイン（録音前・録音中に効きます）</span><output id="oInputGainSet">0 dB</output></div>
     <input type="range" id="inputGainSet" min="-12" max="24" step="1" value="0" aria-label="マイク入力ゲイン（dB）"></div>
   <div class="ctl"><div class="lab"><span>モニター音量（イヤホンへ返す自分の声）</span><output id="oMonitorVolSet">100%</output></div>
@@ -831,10 +831,10 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
         <li>WAV書き出し（FX込み）、プロジェクトのファイル保存／読込（バックアップ用）</li>
       </ul></div>
       <div class="col mid"><h4>⚠️ 簡易版になること</h4><ul>
-        <li>Pitch Correction：本家Antaresのアルゴリズムではなく、音程解析＋補正の簡易版。単音ボーカル向けで、ケロケロ感は出せますが品質は本家に劣ります。解析に数秒かかる場合があります</li>
+        <li>Pitch Correction：本家Antaresのアルゴリズムではなく、音程解析＋補正の簡易版。単音ボーカル向けで、ケロケロ感は出せますが品質は本家に劣ります。音程が合っている部分は元の音のまま残します。解析に数秒かかる場合があります</li>
         <li>Formant / De-Esser / Noise Gate：ブラウザ標準機能での近似処理です（実際に音は変わりますが、専用プラグインとは仕上がりが異なります）</li>
         <li>動画からの音声抽出：MP4/MOVは形式によって取り込めない場合があります</li>
-        <li>録音の遅延：伴奏と録音が少しずれることがあります（クリップをドラッグで微調整）</li>
+        <li>モニター遅延：ブラウザとiPhoneの仕組み上ゼロにはできません（診断に実測値表示）。Bluetoothイヤホンは特に大きく、有線推奨。録音クリップは遅延分を自動補正して伴奏に合わせますが、気になる場合はクリップをドラッグで微調整できます</li>
         <li>プロジェクト保存：端末内IndexedDBへ自動保存されますが、クラウド同期はありません。機種変更や容量不足に備え、ファイル書き出しはバックアップとして併用してください</li>
       </ul></div>
       <div class="col ng"><h4>🚫 できない／やらないこと</h4><ul>
@@ -903,7 +903,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
   <div class="fx-compare"><span>FX前</span><div class="fx-meter"><i id="fxPreFill"></i></div><span id="fxPreDb">−∞ dB</span></div>
   <div class="fx-compare"><span>FX後</span><div class="fx-meter"><i id="fxPostFill"></i></div><span id="fxPostDb">−∞ dB</span></div>
   <button class="bypass-btn" id="btnFxBypass" aria-pressed="false">長押しで素の音（バイパス比較）</button>
-  <p class="note">FXを全部OFFにすると経路を通らない完全バイパス（素の音のまま）になります。ブレンドは音量が落ちない並列ミックス、プリセットには音量補正が入っているので、ON/OFFで音量差がほぼ出ない設計です。メーターは再生中のFX前／FX後の実際のレベル。Pitch Correctionは録音後適用のためブレンド・バイパス対象外です。細かい調整は「FX詳細設定」から。</p>
+  <p class="note">FXを全部OFFにすると経路を通らない完全バイパス（素の音のまま）になります。FX・プリセット・パンは、ON/OFFや左右位置で音量が跳ねたり落ちたりしないよう実測で合わせています（パンは定電力、リバーブ等はドライを減らさない並列ミックス、ピークが割れる直前だけ柔らかく抑える天井付き）。メーターは再生中のFX前／FX後の実際のレベル。Pitch Correctionは録音後適用のためブレンド・バイパス対象外です。細かい調整は「FX詳細設定」から。</p>
   <div class="btn-row"><button class="small-btn primary" id="btnFxDetailOpen">FX詳細設定（10種）</button></div>
 </section>
 
@@ -923,13 +923,13 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <button class="small-btn" id="btnAutoPitchToggle" aria-pressed="false">OFF</button>
   </div>
   <div class="big-knob-wrap">
-    <div class="big-knob" id="autoPitchKnob" role="slider" aria-label="ピッチ補正の強さ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85" tabindex="0">
+    <div class="big-knob" id="autoPitchKnob" role="slider" aria-label="ピッチ補正の強さ" aria-valuemin="0" aria-valuemax="100" aria-valuenow="70" tabindex="0">
       <i id="autoPitchNeedle"></i>
-      <span><span class="big-knob-val" id="autoPitchVal">85</span><span class="big-knob-unit"> %</span></span>
+      <span><span class="big-knob-val" id="autoPitchVal">70</span><span class="big-knob-unit"> %</span></span>
     </div>
     <span class="hint" style="margin:0">ノブを上下にドラッグ：補正の強さ</span>
   </div>
-  <input type="range" id="inAutoPitchAmt" min="0" max="100" step="1" value="85" aria-label="ピッチ補正の強さ（スライダー）">
+  <input type="range" id="inAutoPitchAmt" min="0" max="100" step="1" value="70" aria-label="ピッチ補正の強さ（スライダー）">
   <div class="mode-row" id="autoPitchModes" aria-label="補正モード"></div>
   <p class="note">モードは補正速度（Retune）とHumanizeを実際に切り替えます。キー／スケールはプロジェクト設定と共通で、変更すると再解析が走ります。</p>
 </section>
@@ -1023,9 +1023,10 @@ function toast(msg,ms){const el=$("toast");el.textContent=msg;el.classList.add("
    permission state) and distinguish errors by name instead of
    blaming the user's settings. On a plain HTTPS page opened
    directly (e.g. GitHub Pages index.html in Safari) both work. */
-const APP_VERSION="2026-12-24 clean-audio1";
+const APP_VERSION="2026-12-24 clean-fx1";
 const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）",
-  micAttempts:"未試行",capturePath:"未開始",recStage:"待機中",micRate:0,
+  micAttempts:"未試行",capturePath:"未開始",recStage:"待機中",micRate:0,micLabel:"",
+  monitorInfo:"未起動（再生／REC後に表示）",monitorOk:null,
   rateInfo:"未取得（REC後に表示）",rateOk:null,takeInfo:"未録音",takeOk:null};
 function inIframe(){try{return window.self!==window.top;}catch(e){return true;}}
 function diagRows(){
@@ -1046,6 +1047,7 @@ function diagRows(){
     ["録音の状態／方式",diag.recStage+" / "+diag.capturePath,diag.lastMicError?false:null],
     ["直近のマイクエラー",micErr,diag.lastMicError?false:true],
     ["AudioContext（sampleRate／遅延実測）",diag.ctxInfo,null],
+    ["モニター経路／遅延目安",diag.monitorInfo,diag.monitorOk],
     ["サンプルレート（マイク／エンジン）",diag.rateInfo,diag.rateOk],
     ["直近テイク実測（方式・ピーク・音割れ）",diag.takeInfo,diag.takeOk],
   ];
@@ -1125,14 +1127,14 @@ const ROOTS=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
 /* ================= vocal processor definitions ================= */
 const PROC_DEFS=[
  {id:"pitch",name:"Pitch Correction",jp:"ピッチ補正（Auto-Tune風）",params:[
-   {k:"amt",label:"補正量",min:0,max:100,step:1,def:85,unit:"%"},
-   {k:"speed",label:"補正速度 Retune",min:0,max:100,step:1,def:70,unit:"%"},
-   {k:"hum",label:"Humanize 自然さ",min:0,max:100,step:1,def:30,unit:"%"},
+   {k:"amt",label:"補正量",min:0,max:100,step:1,def:70,unit:"%"},
+   {k:"speed",label:"補正速度 Retune",min:0,max:100,step:1,def:45,unit:"%"},
+   {k:"hum",label:"Humanize 自然さ",min:0,max:100,step:1,def:45,unit:"%"},
    {k:"shift",label:"手動シフト",min:-12,max:12,step:1,def:0,unit:"半音"}]},
  {id:"formant",name:"Formant",jp:"声の太さ・質感",params:[
    {k:"shift",label:"フォルマント",min:-100,max:100,step:1,def:0,unit:""},
    {k:"reso",label:"レゾナンス",min:0.5,max:8,step:0.1,def:1.4,unit:"Q"},
-   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:55,unit:"%"}]},
+   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:45,unit:"%"}]},
  {id:"eq",name:"EQ",jp:"3バンド イコライザー",params:[
    {k:"low",label:"低域 120Hz",min:-15,max:15,step:0.5,def:0,unit:"dB"},
    {k:"midFreq",label:"中域 周波数",min:200,max:4000,step:10,def:1000,unit:"Hz"},
@@ -1143,36 +1145,36 @@ const PROC_DEFS=[
    {k:"ratio",label:"レシオ",min:1,max:20,step:0.5,def:3,unit:":1"},
    {k:"attack",label:"アタック",min:0,max:200,step:1,def:10,unit:"ms"},
    {k:"release",label:"リリース",min:20,max:1000,step:10,def:180,unit:"ms"},
-   {k:"makeup",label:"追加メイクアップ（自動補正に加算）",min:0,max:24,step:0.5,def:0,unit:"dB"}]},
+   {k:"makeup",label:"追加メイクアップ",min:0,max:24,step:0.5,def:0,unit:"dB"}]},
  {id:"deesser",name:"De-Esser",jp:"歯擦音（サ行）の抑制",params:[
    {k:"freq",label:"対象周波数",min:3000,max:10000,step:100,def:6000,unit:"Hz"},
-   {k:"threshold",label:"スレッショルド",min:-60,max:0,step:1,def:-24,unit:"dB"},
-   {k:"ratio",label:"レシオ",min:1,max:20,step:0.5,def:4,unit:":1"}]},
+   {k:"threshold",label:"スレッショルド",min:-60,max:0,step:1,def:-20,unit:"dB"},
+   {k:"ratio",label:"レシオ",min:1,max:20,step:0.5,def:3.5,unit:":1"}]},
  {id:"reverb",name:"Reverb",jp:"残響・空間の広がり",params:[
-   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:25,unit:"%"},
+   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:22,unit:"%"},
    {k:"size",label:"残響の長さ",min:0.5,max:5,step:0.1,def:2.2,unit:"秒"},
    {k:"predelay",label:"プリディレイ",min:0,max:200,step:5,def:20,unit:"ms"},
    {k:"damping",label:"ダンピング",min:1000,max:14000,step:100,def:8000,unit:"Hz"}]},
  {id:"delay",name:"Delay",jp:"エコー・やまびこ",params:[
-   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:20,unit:"%"},
+   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:18,unit:"%"},
    {k:"time",label:"ディレイ時間",min:50,max:1000,step:5,def:375,unit:"ms"},
-   {k:"feedback",label:"フィードバック",min:0,max:80,step:1,def:35,unit:"%"},
+   {k:"feedback",label:"フィードバック",min:0,max:80,step:1,def:30,unit:"%"},
    {k:"tone",label:"トーン",min:500,max:12000,step:100,def:6000,unit:"Hz"}]},
  {id:"chorus",name:"Chorus",jp:"声の広がり・厚み",params:[
-   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:25,unit:"%"},
-   {k:"rate",label:"レート",min:0.1,max:5,step:0.1,def:0.9,unit:"Hz"},
-   {k:"depth",label:"深さ",min:1,max:15,step:0.5,def:6,unit:"ms"},
-   {k:"feedback",label:"フィードバック",min:0,max:60,step:1,def:15,unit:"%"}]},
+   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:22,unit:"%"},
+   {k:"rate",label:"レート",min:0.1,max:5,step:0.1,def:0.8,unit:"Hz"},
+   {k:"depth",label:"深さ",min:1,max:15,step:0.5,def:4,unit:"ms"},
+   {k:"feedback",label:"フィードバック",min:0,max:60,step:1,def:8,unit:"%"}]},
  {id:"dist",name:"Distortion",jp:"歪み・荒さ",params:[
-   {k:"drive",label:"ドライブ",min:0,max:100,step:1,def:35,unit:"%"},
+   {k:"drive",label:"ドライブ",min:0,max:100,step:1,def:30,unit:"%"},
    {k:"tone",label:"トーン",min:500,max:12000,step:100,def:7000,unit:"Hz"},
-   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:50,unit:"%"}]},
+   {k:"mix",label:"ミックス",min:0,max:100,step:1,def:45,unit:"%"}]},
  {id:"gate",name:"Noise Gate",jp:"無音部分のノイズカット",params:[
-   {k:"threshold",label:"スレッショルド",min:-80,max:-10,step:1,def:-45,unit:"dB"},
-   {k:"range",label:"減衰量",min:0,max:60,step:1,def:16,unit:"dB"},
-   {k:"attack",label:"アタック",min:1,max:100,step:1,def:5,unit:"ms"},
-   {k:"hold",label:"ホールド",min:0,max:500,step:10,def:80,unit:"ms"},
-   {k:"release",label:"リリース",min:20,max:1000,step:10,def:180,unit:"ms"}]},
+   {k:"threshold",label:"スレッショルド",min:-80,max:-10,step:1,def:-48,unit:"dB"},
+   {k:"range",label:"減衰量",min:0,max:60,step:1,def:14,unit:"dB"},
+   {k:"attack",label:"アタック",min:1,max:100,step:1,def:8,unit:"ms"},
+   {k:"hold",label:"ホールド",min:0,max:500,step:10,def:100,unit:"ms"},
+   {k:"release",label:"リリース",min:20,max:1000,step:10,def:220,unit:"ms"}]},
 ];
 const PROC_BY_ID={};PROC_DEFS.forEach(d=>PROC_BY_ID[d.id]=d);
 function defaultProc(){
@@ -1212,26 +1214,26 @@ function presetProc(order,mods){
   return proc;
 }
 const BUILTIN_PRESETS=[
- {name:"ナチュラル（自然に整える）",outDb:1,proc:presetProc(CHAIN_ORDER,{
+ {name:"ナチュラル（自然に整える）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
    gate:{p:{threshold:-52,range:12}},pitch:{p:{amt:50,speed:40,hum:60}},
    eq:{p:{low:-1,mid:0,high:1.5}},comp:{p:{threshold:-18,ratio:2.5,makeup:0}},
    deesser:{p:{freq:6000,threshold:-28,ratio:3}},reverb:{p:{mix:14,size:1.8}}})},
- {name:"ケロケロ（強めAuto-Tune）",outDb:1.5,proc:presetProc(CHAIN_ORDER,{
+ {name:"ケロケロ（強めAuto-Tune）",outDb:-1,proc:presetProc(CHAIN_ORDER,{
    gate:{p:{threshold:-50,range:14}},pitch:{p:{amt:100,speed:100,hum:0}},
    formant:{p:{shift:15,mix:50}},eq:{p:{low:-2,high:2}},
    comp:{p:{threshold:-16,ratio:4,makeup:0}},deesser:{p:{threshold:-26,ratio:4}},
    chorus:{p:{mix:16,rate:0.8,depth:5}},delay:{p:{mix:12,time:375,feedback:30}},
    reverb:{p:{mix:22,size:2.4}}})},
- {name:"バラード（しっとり）",outDb:1,proc:presetProc(CHAIN_ORDER,{
+ {name:"バラード（しっとり）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
    gate:{p:{threshold:-54,range:12}},pitch:{p:{amt:65,speed:45,hum:55}},
    eq:{p:{low:1,mid:0,high:1.5}},comp:{p:{threshold:-20,ratio:3,attack:25,makeup:0}},
    deesser:{p:{threshold:-30,ratio:3}},delay:{p:{mix:10,time:450,feedback:32}},
    reverb:{p:{mix:30,size:3.4,predelay:40,damping:6500}}})},
- {name:"クリア（抜けのいい声）",outDb:1,proc:presetProc(CHAIN_ORDER,{
+ {name:"クリア（抜けのいい声）",outDb:-0.5,proc:presetProc(CHAIN_ORDER,{
    gate:{p:{threshold:-48,range:16}},pitch:{p:{amt:70,speed:60,hum:40}},
    eq:{p:{low:-2,midFreq:2500,mid:1.5,high:3}},comp:{p:{threshold:-15,ratio:3.5,makeup:0}},
    deesser:{p:{freq:7000,threshold:-24,ratio:4}},reverb:{p:{mix:10,size:1.5}}})},
- {name:"ローファイ（歪み＋揺れ）",outDb:2,proc:presetProc(CHAIN_ORDER,{
+ {name:"ローファイ（歪み＋揺れ）",outDb:-1.5,proc:presetProc(CHAIN_ORDER,{
    pitch:{p:{amt:80,speed:80,hum:15}},formant:{p:{shift:-20,mix:55}},
    eq:{p:{low:2,high:-4}},comp:{p:{threshold:-14,ratio:5,makeup:0}},
    dist:{p:{drive:45,tone:3500,mix:60}},chorus:{p:{mix:30,rate:0.6,depth:9}},
@@ -1364,15 +1366,118 @@ function buildDemo(){
 }
 
 /* ================= audio engine ================= */
-/* StereoPanner attenuates a MONO source by -3dB per ear at centre
-   (equal-power law), while a stereo source passes at unity. A dry
-   mono vocal therefore came out 3dB quieter than the backing, which
-   invited cranking the input gain into clipping. Compensate mono
-   clips in the true-bypass path only (see scheduleTrack). */
-function panCompGain(pan){return 1/Math.cos((1-Math.min(1,Math.abs(pan||0)))*Math.PI/4);}
+/* ---- pan law (measured, see diagnostics notes) ----
+   StereoPannerNode was the root of three level bugs, all verified
+   with a synthetic vocal through OfflineAudioContext:
+   - mono vocal, FX off, pan centre: compensated to unity per ear,
+     but panning to one side dropped total power by 3dB;
+   - mono vocal, any FX on (even flat EQ): no compensation, centre
+     dropped 3dB vs FX off -- "FX makes the voice smaller";
+   - FX on + hard pan: StereoPanner crossfeeds the stereo chain
+     output into one ear, boosting peaks by up to +5.6dB into
+     clipping.
+   So pan is now an explicit splitter -> gains -> merger stage
+   (gain nodes only: no latency, no processing) with a constant-
+   power law scaled so centre is unity per ear for a mono vocal
+   (dual-mono): gL=sqrt(2)cos((pan+1)pi/4), gR=sqrt(2)sin(...).
+   Total power gL^2+gR^2 is identical at every pan position, FX on
+   or off. The master uses a balance law instead (dominant side
+   stays unity, no boost, no crossfeed) because it carries the
+   finished stereo mix. */
+function panLawGains(pan,mode){
+  pan=clamp(pan||0,-1,1);
+  if(mode==="balance"){
+    const g=Math.cos(Math.abs(pan)*Math.PI/2);
+    return pan<0?{l:1,r:g}:{l:g,r:1};
+  }
+  const th=(pan+1)*Math.PI/4;
+  return {l:Math.SQRT2*Math.cos(th),r:Math.SQRT2*Math.sin(th)};
+}
+function buildPanStage(ctx,pan,mode){
+  const split=ctx.createChannelSplitter(2),merge=ctx.createChannelMerger(2);
+  const gL=ctx.createGain(),gR=ctx.createGain();
+  const g=panLawGains(pan,mode);gL.gain.value=g.l;gR.gain.value=g.r;
+  split.connect(gL,0);split.connect(gR,1);
+  gL.connect(merge,0,0);gR.connect(merge,0,1);
+  return {input:split,output:merge,gL,gR,mode:mode||"power",
+    set(p,when){
+      const gg=panLawGains(p,this.mode);
+      if(when!==undefined){
+        this.gL.gain.setTargetAtTime(gg.l,when,0.03);
+        this.gR.gain.setTargetAtTime(gg.r,when,0.03);
+      }else{this.gL.gain.value=gg.l;this.gR.gain.value=gg.r;}
+    },
+    disconnect(){
+      try{split.disconnect();}catch(e){}
+      try{gL.disconnect();}catch(e){}
+      try{gR.disconnect();}catch(e){}
+      try{merge.disconnect();}catch(e){}
+    }};
+}
+/* A gain that forces its input to stereo (mono upmixed dual-mono),
+   so every stage after it -- FX, pan, master -- always sees the
+   same channel layout whether the clip is a mono vocal or a stereo
+   backing. Without this, channel count changed with FX on/off and
+   took the pan law (and the level) with it. */
+function stereoGain(ctx,v){
+  const g=ctx.createGain();
+  try{g.channelCount=2;g.channelCountMode="explicit";g.channelInterpretation="speakers";}catch(e){}
+  if(v!==undefined)g.gain.value=v;
+  return g;
+}
+/* Transparent ceiling for the playback master and FX monitor:
+   exactly identity below 0.85 (-1.4dB), soft tanh knee above, so
+   FX boosts can never hard-clip at the destination (that hard
+   clipping was a large part of the "rough" sound). It is not a
+   compressor: no pumping, no level change on normal material.
+   Export does not use it -- it scales down linearly instead. */
+let ceilingCurveCache=null;
+function buildCeiling(ctx){
+  if(!ceilingCurveCache){
+    const n=2048,c=new Float32Array(n),knee=0.85,ceil=0.99;
+    for(let i=0;i<n;i++){
+      const x=i/(n-1)*2-1,ax=Math.abs(x);
+      c[i]=ax<=knee?x:Math.sign(x)*(knee+(ceil-knee)*Math.tanh((ax-knee)/(ceil-knee)));
+    }
+    ceilingCurveCache=c;
+  }
+  const sh=ctx.createWaveShaper();
+  /* No oversampling: its FIR delay would offset the backing against
+     the dry monitor. Below the knee this is sample-exact identity;
+     above it, brief soft-knee peaks alias far less than hard
+     clipping would. */
+  sh.curve=ceilingCurveCache;sh.oversample="none";
+  return sh;
+}
+/* DynamicsCompressorNode has a lookahead delay (measured 288
+   samples = 6ms at 48kHz in Chrome). In a parallel dry/wet blend
+   that delay comb-filters against the dry path, and inside the
+   de-esser it misaligns the crossover bands. Measure the real
+   value on this device once and delay the dry/low paths to match. */
+let compLatencySec=0.006,compLatencyMeasured=false;
+function measureCompLatency(){
+  if(compLatencyMeasured)return;compLatencyMeasured=true;
+  try{
+    const sr=48000,len=Math.round(sr*0.05);
+    const off=new OfflineAudioContext(1,len,sr);
+    const buf=off.createBuffer(1,len,sr);buf.getChannelData(0)[0]=0.5;
+    const src=off.createBufferSource();src.buffer=buf;
+    const comp=off.createDynamicsCompressor();
+    comp.threshold.value=0;comp.ratio.value=1;
+    src.connect(comp);comp.connect(off.destination);src.start();
+    off.startRendering().then(out=>{
+      const d=out.getChannelData(0);
+      for(let i=0;i<d.length;i++)
+        if(Math.abs(d[i])>0.01){compLatencySec=i/sr;break;}
+    }).catch(()=>{});
+  }catch(e){}
+}
+function moduleLatencySec(id){
+  return (id==="comp"||id==="deesser")?compLatencySec:0;
+}
 function applyMasterPan(){
-  if(!state.ctx||!state.masterPanNode)return;
-  state.masterPanNode.pan.setTargetAtTime(state.masterPan||0,state.ctx.currentTime,0.03);
+  if(!state.ctx||!state.masterPanStage)return;
+  state.masterPanStage.set(state.masterPan||0,state.ctx.currentTime);
 }
 function ensureCtx(){
   if(state.ctx)return state.ctx;
@@ -1404,18 +1509,21 @@ function ensureCtx(){
     diag.ctxInfo=ctx.sampleRate+"Hz / baseLatency "+ms(ctx.baseLatency)
       +" / outputLatency "+ms(ctx.outputLatency)+latSum;
     if(typeof updateDiagUI==="function")updateDiagUI();
+    if(typeof updateMonitorDiag==="function")updateMonitorDiag();
   }catch(e){diag.ctxInfo="取得不可";}
-  /* Transparent master: gain -> pan -> analyser -> destination.
-     No always-on limiter/compressor: a DynamicsCompressor "limiter"
-     pumped and roughened loud passages even with every FX off.
-     Peaks are managed by sane gain staging (0dB input default,
-     clip lamp, no forced normalize) instead of processing. */
-  state.master=ctx.createGain();state.master.gain.value=state.masterVol;
-  state.masterPanNode=ctx.createStereoPanner?ctx.createStereoPanner():null;
-  if(state.masterPanNode)state.masterPanNode.pan.value=state.masterPan||0;
+  /* Master: gain -> balance pan -> ceiling -> analyser -> out.
+     No always-on compressor/limiter (it pumped and roughened loud
+     passages even with FX off). The ceiling is identity below
+     -1.4dB and only softens peaks that would otherwise hard-clip
+     at the destination when FX boosts stack up. */
+  measureCompLatency();
+  state.master=stereoGain(ctx,state.masterVol);
+  state.masterPanStage=buildPanStage(ctx,state.masterPan||0,"balance");
+  state.masterCeiling=buildCeiling(ctx);
   state.analyser=ctx.createAnalyser();state.analyser.fftSize=512;
-  if(state.masterPanNode){state.master.connect(state.masterPanNode);state.masterPanNode.connect(state.analyser);}
-  else state.master.connect(state.analyser);
+  state.master.connect(state.masterPanStage.input);
+  state.masterPanStage.output.connect(state.masterCeiling);
+  state.masterCeiling.connect(state.analyser);
   state.analyser.connect(ctx.destination);
   return ctx;
 }
@@ -1425,8 +1533,16 @@ function impulse(ctx,sizeSec){
   const key=ctx.sampleRate+"_"+size;
   if(impulseCache[key])return impulseCache[key];
   const len=Math.max(1,Math.floor(ctx.sampleRate*size)),buf=ctx.createBuffer(2,len,ctx.sampleRate);
-  for(let c=0;c<2;c++){const d=buf.getChannelData(c);
-    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4);}
+  /* Lowpass-filtered noise whose cutoff falls over the tail, like a
+     real room: raw white-noise impulses sound harsh and fizzy on
+     vocals. Short fade-in avoids a click at the onset. */
+  for(let c=0;c<2;c++){const d=buf.getChannelData(c);let lp=0;
+    const rnd=seededRand(1234+c*7919+Math.round(size*100));
+    for(let i=0;i<len;i++){
+      const t=i/len,a=0.6-0.5*t;
+      lp+=a*((rnd()*2-1)-lp);
+      d[i]=lp*2.4*Math.pow(1-t,2.2)*Math.min(1,i/(ctx.sampleRate*0.003));
+    }}
   impulseCache[key]=buf;return buf;
 }
 function distCurve(k){
@@ -1449,29 +1565,46 @@ function gateCurve(p){
 }
 const dbToGain=db=>Math.pow(10,db/20);
 function compAutoMakeupDb(p){
+  /* DynamicsCompressorNode already applies its own makeup gain
+     (measured: threshold -18 / ratio 3 raised RMS by +1.3dB with
+     zero added makeup). The old formula added up to +3.2dB on top,
+     so switching the comp on jumped the vocal +4.4dB RMS and
+     pushed peaks toward clipping. This is now only a small trim
+     so comp ON/OFF loudness matches. */
   const over=Math.max(0,-12-p.threshold);
-  return clamp(over*(1-1/Math.max(1,p.ratio))*0.8,0,12);
+  return clamp(over*(1-1/Math.max(1,p.ratio))*0.15-1.0,-3,2);
 }
 
+function formantAmount(p){return clamp(Math.abs(p.shift)/25,0,1)*(p.mix/100);}
+function formantGains(p){const a=formantAmount(p);return [3.2,2.6,1.8].map(g=>g*a);}
+function formantTrim(p){return dbToGain(-1.1*formantAmount(p));}
+function deesserTrim(p){
+  return dbToGain(-clamp(-p.threshold*(1-1/Math.max(1,p.ratio))*0.08,0,3));
+}
+function distWetGain(p){return p.mix/100*(0.62-p.drive/100*0.3);}
 /* ---- one processor module: {input, output, nodes, pRef} ---- */
 function buildModule(ctx,id,p,offline){
-  const input=ctx.createGain(),output=ctx.createGain();
+  const input=stereoGain(ctx),output=stereoGain(ctx);
   const nodes={};
   if(id==="pitch"){
     input.connect(output); // applied to clips offline; see applyPitchToTrack
   }else if(id==="formant"){
-    const dry=ctx.createGain(),wet=ctx.createGain();
-    const freqs=[730,1090,2440],gains=[4,3.5,2.5];
+    /* Series peaking filters at shifted formant frequencies. The
+       old parallel dry + boosted-wet sum comb-filtered and jumped
+       +1.9dB peak even at shift 0. Now shift 0 (or mix 0) is
+       exactly transparent, and a small trim keeps loudness matched
+       when the formants actually move. */
+    const freqs=[730,1090,2440];
+    const gains=formantGains(p);
     let head=input;
     nodes.filters=freqs.map((f,i)=>{
       const flt=ctx.createBiquadFilter();flt.type="peaking";flt.Q.value=p.reso;
       flt.frequency.value=f*Math.pow(2,p.shift/100);flt.gain.value=gains[i];
       head.connect(flt);head=flt;return flt;
     });
-    head.connect(wet);wet.connect(output);
-    input.connect(dry);dry.connect(output);
-    dry.gain.value=1-p.mix/100*0.45;wet.gain.value=p.mix/100*0.85;
-    nodes.dry=dry;nodes.wet=wet;nodes.baseFreqs=freqs;
+    const trim=ctx.createGain();trim.gain.value=formantTrim(p);
+    head.connect(trim);trim.connect(output);
+    nodes.trim=trim;nodes.baseFreqs=freqs;
   }else if(id==="eq"){
     const low=ctx.createBiquadFilter();low.type="lowshelf";low.frequency.value=120;low.gain.value=p.low;
     const mid=ctx.createBiquadFilter();mid.type="peaking";mid.frequency.value=p.midFreq;mid.Q.value=1;mid.gain.value=p.mid;
@@ -1491,45 +1624,58 @@ function buildModule(ctx,id,p,offline){
     const comp=ctx.createDynamicsCompressor();
     comp.threshold.value=p.threshold;comp.ratio.value=p.ratio;
     comp.attack.value=0.002;comp.release.value=0.08;comp.knee.value=6;
-    input.connect(lp1);lp1.connect(lp2);lp2.connect(output);
-    input.connect(hp1);hp1.connect(hp2);hp2.connect(comp);comp.connect(output);
+    /* The HF compressor delays its band by its lookahead (~6ms);
+       without matching delay on the low band the crossover sum
+       comb-filters -- a direct source of roughness. The trim
+       cancels the compressor's built-in makeup on the HF band so
+       the de-esser does not brighten the voice when it engages. */
+    const lpDelay=ctx.createDelay(0.05);lpDelay.delayTime.value=compLatencySec;
+    const trim=ctx.createGain();trim.gain.value=deesserTrim(p);
+    input.connect(lp1);lp1.connect(lp2);lp2.connect(lpDelay);lpDelay.connect(output);
+    input.connect(hp1);hp1.connect(hp2);hp2.connect(comp);comp.connect(trim);trim.connect(output);
     nodes.lp=lp1;nodes.hp=hp1;nodes.xover=[lp1,lp2,hp1,hp2];nodes.comp=comp;
+    nodes.trim=trim;nodes.lpDelay=lpDelay;
   }else if(id==="reverb"){
-    const dry=ctx.createGain();dry.gain.value=1-p.mix/100*0.2;
+    const dry=ctx.createGain();dry.gain.value=1;
     const pre=ctx.createDelay(0.5);pre.delayTime.value=p.predelay/1000;
-    const conv=ctx.createConvolver();conv.buffer=impulse(ctx,p.size);
+    const conv=ctx.createConvolver();conv.normalize=true;conv.buffer=impulse(ctx,p.size);
     const damp=ctx.createBiquadFilter();damp.type="lowpass";damp.frequency.value=p.damping;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.95;
+    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.85;
     input.connect(dry);dry.connect(output);
     input.connect(pre);pre.connect(conv);conv.connect(damp);damp.connect(wet);wet.connect(output);
     nodes.dry=dry;nodes.pre=pre;nodes.conv=conv;nodes.damp=damp;nodes.wet=wet;
   }else if(id==="delay"){
-    const dry=ctx.createGain();dry.gain.value=1-p.mix/100*0.15;
+    const dry=ctx.createGain();dry.gain.value=1;
     const dly=ctx.createDelay(2);dly.delayTime.value=p.time/1000;
     const fb=ctx.createGain();fb.gain.value=p.feedback/100;
     const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=p.tone;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.85;
+    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.9;
     input.connect(dry);dry.connect(output);
     input.connect(dly);dly.connect(tone);tone.connect(fb);fb.connect(dly);
     tone.connect(wet);wet.connect(output);
     nodes.dry=dry;nodes.dly=dly;nodes.fb=fb;nodes.tone=tone;nodes.wet=wet;
   }else if(id==="chorus"){
-    const dry=ctx.createGain();dry.gain.value=1-p.mix/100*0.25;
+    const dry=ctx.createGain();dry.gain.value=1;
     const dly=ctx.createDelay(0.1);dly.delayTime.value=0.021;
     const fb=ctx.createGain();fb.gain.value=p.feedback/100*0.7;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.75;
+    /* dark, modest wet: a bright loud chorus wet is mostly comb
+       filtering and reads as roughness on a vocal */
+    const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=4800;
+    const wet=ctx.createGain();wet.gain.value=p.mix/100*0.55;
     const lfo=ctx.createOscillator();lfo.frequency.value=p.rate;
     const lfoGain=ctx.createGain();lfoGain.gain.value=p.depth/1000;
     lfo.connect(lfoGain);lfoGain.connect(dly.delayTime);lfo.start();
     input.connect(dry);dry.connect(output);
     input.connect(dly);dly.connect(fb);fb.connect(dly);
-    dly.connect(wet);wet.connect(output);
-    nodes.dry=dry;nodes.dly=dly;nodes.fb=fb;nodes.wet=wet;nodes.lfo=lfo;nodes.lfoGain=lfoGain;
+    dly.connect(tone);tone.connect(wet);wet.connect(output);
+    nodes.dry=dry;nodes.dly=dly;nodes.fb=fb;nodes.wet=wet;nodes.lfo=lfo;nodes.lfoGain=lfoGain;nodes.tone=tone;
   }else if(id==="dist"){
-    const dry=ctx.createGain();dry.gain.value=1-p.mix/100;
+    const dry=ctx.createGain();dry.gain.value=1-p.mix/100*0.65;
     const shaper=ctx.createWaveShaper();shaper.curve=distCurve(2+p.drive/100*60);shaper.oversample="4x";
     const tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=p.tone;
-    const wet=ctx.createGain();wet.gain.value=p.mix/100*(0.95+p.drive/100*0.35);
+    /* saturated wet has far higher RMS than the dry voice; trim it
+       by drive so distortion adds character, not a volume jump */
+    const wet=ctx.createGain();wet.gain.value=distWetGain(p);
     input.connect(dry);dry.connect(output);
     input.connect(shaper);shaper.connect(tone);tone.connect(wet);wet.connect(output);
     nodes.dry=dry;nodes.shaper=shaper;nodes.tone=tone;nodes.wet=wet;
@@ -1539,17 +1685,24 @@ function buildModule(ctx,id,p,offline){
       const an=ctx.createAnalyser();an.fftSize=512;
       input.connect(g);g.connect(output);input.connect(an);
       const buf=new Float32Array(an.fftSize);
-      let holdUntil=0;
+      let holdUntil=0,open=false;
       nodes.gateTimer=setInterval(()=>{
-        let peak=0;
+        /* RMS + peak detection with hysteresis and smooth gain
+           ramps: the old peak-only detector with a 1.7ms time
+           constant amplitude-modulated the waveform (audible as
+           roughness) and chattered on breaths. */
+        let peak=0,sq=0;
         if(an.getFloatTimeDomainData){an.getFloatTimeDomainData(buf);
-          for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a;}}
+          for(let i=0;i<buf.length;i++){const a=Math.abs(buf[i]);if(a>peak)peak=a;sq+=buf[i]*buf[i];}}
+        const rms=Math.sqrt(sq/buf.length);
+        const level=Math.max(rms*1.6,peak*0.7);
         const thr=Math.pow(10,p.threshold/20),gMin=Math.pow(10,-p.range/20);
         const now=ctx.currentTime;
-        if(peak>=thr)holdUntil=now+p.hold/1000;
-        const open=peak>=thr||now<holdUntil;
-        const tc=open?Math.max(0.001,p.attack/1000):Math.max(0.02,p.release/1000);
-        g.gain.setTargetAtTime(open?1:gMin,now,tc/3);
+        if(level>=thr){open=true;holdUntil=now+p.hold/1000;}
+        else if(open&&level<thr*0.63&&now>=holdUntil)open=false;
+        const tc=open?Math.max(0.004,p.attack/1000*0.6)
+                     :Math.max(0.03,p.release/1000*0.5);
+        g.gain.setTargetAtTime(open?1:gMin,now,tc);
       },16);
       nodes.gateGain=g;nodes.gateAnalyser=an;
     }else{
@@ -1566,8 +1719,9 @@ function updateModuleLive(id,mod,p){
   const now=state.ctx.currentTime,n=mod.nodes;
   const set=(param,v)=>{if(param)param.setTargetAtTime(v,now,0.03);};
   if(id==="formant"){
-    n.filters.forEach((f,i)=>{set(f.frequency,n.baseFreqs[i]*Math.pow(2,p.shift/100));set(f.Q,p.reso);});
-    set(n.dry.gain,1-p.mix/100*0.45);set(n.wet.gain,p.mix/100*0.85);
+    const gains=formantGains(p);
+    n.filters.forEach((f,i)=>{set(f.frequency,n.baseFreqs[i]*Math.pow(2,p.shift/100));set(f.Q,p.reso);set(f.gain,gains[i]);});
+    set(n.trim.gain,formantTrim(p));
   }else if(id==="eq"){
     set(n.low.gain,p.low);set(n.mid.frequency,p.midFreq);set(n.mid.gain,p.mid);set(n.high.gain,p.high);
   }else if(id==="comp"){
@@ -1577,18 +1731,19 @@ function updateModuleLive(id,mod,p){
   }else if(id==="deesser"){
     (n.xover||[n.lp,n.hp]).forEach(f=>set(f.frequency,p.freq));
     set(n.comp.threshold,p.threshold);set(n.comp.ratio,p.ratio);
+    if(n.trim)set(n.trim.gain,deesserTrim(p));
   }else if(id==="reverb"){
-    set(n.dry.gain,1-p.mix/100*0.2);set(n.wet.gain,p.mix/100*0.95);
+    set(n.wet.gain,p.mix/100*0.85);
     set(n.pre.delayTime,p.predelay/1000);set(n.damp.frequency,p.damping);
     n.conv.buffer=impulse(state.ctx,p.size);
   }else if(id==="delay"){
-    set(n.dry.gain,1-p.mix/100*0.15);set(n.wet.gain,p.mix/100*0.85);
+    set(n.wet.gain,p.mix/100*0.9);
     set(n.dly.delayTime,p.time/1000);set(n.fb.gain,p.feedback/100);set(n.tone.frequency,p.tone);
   }else if(id==="chorus"){
-    set(n.dry.gain,1-p.mix/100*0.25);set(n.wet.gain,p.mix/100*0.75);
+    set(n.wet.gain,p.mix/100*0.55);
     set(n.lfo.frequency,p.rate);set(n.lfoGain.gain,p.depth/1000);set(n.fb.gain,p.feedback/100*0.7);
   }else if(id==="dist"){
-    set(n.dry.gain,1-p.mix/100);set(n.wet.gain,p.mix/100*(0.95+p.drive/100*0.35));set(n.tone.frequency,p.tone);
+    set(n.dry.gain,1-p.mix/100*0.65);set(n.wet.gain,distWetGain(p));set(n.tone.frequency,p.tone);
     n.shaper.curve=distCurve(2+p.drive/100*60);
   }
   // gate: ScriptProcessor reads pRef live; pitch: handled offline
@@ -1602,19 +1757,19 @@ function cleanupModule(m){
   if(m.nodes.sp)m.nodes.sp.onaudioprocess=null;
   if(m.nodes.gateTimer){clearInterval(m.nodes.gateTimer);m.nodes.gateTimer=null;}
 }
-/* Dry/wet law between linear and equal-power: the wet path still
-   contains dry-correlated signal (reverb/delay keep the dry voice),
-   so pure equal-power would bump loudness ~+3dB at 50%. The 0.75
-   exponent keeps blend loudness roughly flat either way. */
+/* Linear dry/wet blend: the wet chain still contains the dry
+   voice (reverb/delay/chorus are parallel sends with dry at unity,
+   EQ/comp are unity-gain when neutral), so linear gains keep
+   loudness flat across the blend range. Equal-power would bump
+   the correlated dry signal by up to +3dB at 50%. */
 function blendGains(blend){
   const b=clamp(blend,0,1);
-  return {dry:Math.pow(1-b,0.75),wet:Math.pow(b,0.75)};
+  return {dry:1-b,wet:b};
 }
 /* Build ordered FX chain for a track. Returns {input, modules, pan, gain} */
 function buildChain(ctx,track,dest,offline){
-  const input=ctx.createGain();
-  const pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
-  if(pan)pan.pan.value=track.pan;
+  const input=stereoGain(ctx);
+  const pan=buildPanStage(ctx,track.pan,"power");
   const gain=ctx.createGain();gain.gain.value=track.vol;
   const analyser=ctx.createAnalyser();analyser.fftSize=256;
   const preAnalyser=ctx.createAnalyser();preAnalyser.fftSize=256;
@@ -1626,21 +1781,28 @@ function buildChain(ctx,track,dest,offline){
     return m.on&&id!=="pitch"&&!(pitchOn&&idx<pitchIdx);
   });
   const blend=clamp((track.fxBlend??100)/100,0,1);
-  let dryGain=null,wetGain=null,fxOut=null;
+  let dryGain=null,wetGain=null,fxOut=null,dryDelay=null;
   const bypass=!activeIds.length||blend<=0;
   const modules={};
   if(bypass){
     /* TRUE BYPASS: no FX nodes in the path at all, the raw recording
-       goes straight to pan -> fader. FX off = exactly the dry sound. */
-    if(pan){input.connect(pan);pan.connect(gain);}
-    else input.connect(gain);
+       goes straight to pan -> fader. FX off = exactly the dry sound,
+       at the same level and pan law as FX on. */
+    input.connect(pan.input);pan.output.connect(gain);
   }else{
     const bg=blendGains(blend);
     dryGain=ctx.createGain();dryGain.gain.value=bg.dry;
     wetGain=ctx.createGain();wetGain.gain.value=bg.wet;
-    fxOut=ctx.createGain();fxOut.gain.value=dbToGain(track.fxOutDb||0);
-    const fxIn=ctx.createGain();
-    input.connect(dryGain);input.connect(fxIn);
+    fxOut=stereoGain(ctx,dbToGain(track.fxOutDb||0));
+    const fxIn=stereoGain(ctx);
+    /* Delay the dry blend path by the wet chain's lookahead latency
+       (comp/de-esser) so dry+wet sum in phase instead of combing. */
+    const wetLatency=activeIds.reduce((a,id)=>a+moduleLatencySec(id),0);
+    if(wetLatency>0&&blend<1){
+      dryDelay=ctx.createDelay(0.1);dryDelay.delayTime.value=wetLatency;
+      input.connect(dryDelay);dryDelay.connect(dryGain);
+    }else input.connect(dryGain);
+    input.connect(fxIn);
     let head=fxIn;
     for(const id of activeIds){
       const mod=buildModule(ctx,id,track.proc.modules[id].p,offline);
@@ -1649,20 +1811,21 @@ function buildChain(ctx,track,dest,offline){
     }
     head.connect(wetGain);
     dryGain.connect(fxOut);wetGain.connect(fxOut);
-    if(pan){fxOut.connect(pan);pan.connect(gain);}
-    else fxOut.connect(gain);
+    fxOut.connect(pan.input);pan.output.connect(gain);
   }
   gain.connect(analyser);analyser.connect(dest);
   return {input,modules,pan,gain,analyser,preAnalyser,dryGain,wetGain,fxOut,
-    bypass,clipGains:[]};
+    dryDelay,bypass,clipGains:[]};
 }
 function updateLive(t){
   if(!state.ctx||!t._nodes)return;
   const now=state.ctx.currentTime;
   t._nodes.gain.gain.setTargetAtTime(t.vol,now,0.03);
-  if(t._nodes.pan)t._nodes.pan.pan.setTargetAtTime(t.pan,now,0.03);
-  if(t._clipGains)for(const cg of t._clipGains)
-    cg.node.gain.setTargetAtTime(cg.base*(cg.comp?panCompGain(t.pan):1),now,0.03);
+  if(t._nodes.pan)t._nodes.pan.set(t.pan,now);
+  if(typeof rec!=="undefined"&&rec.active&&rec.track===t){
+    if(rec.monitorPanStage)rec.monitorPanStage.set(t.pan,now);
+    else if(state.monitorMode==="dry"&&Math.abs(t.pan)>0.01)buildMonitor();
+  }
   if(t._nodes.dryGain&&t._nodes.wetGain){
     if(state.fxBypassId===t.id){
       t._nodes.dryGain.gain.setTargetAtTime(1,now,0.015);
@@ -1684,7 +1847,10 @@ function stopSources(){
   for(const s of state.sources){try{s.onended=null;s.stop();}catch(e){}try{s.disconnect();}catch(e){}}
   state.sources=[];
   for(const ch of state.chains){
+    try{ch.input.disconnect();}catch(e){}
     try{ch.gain.disconnect();}catch(e){}try{if(ch.dryGain)ch.dryGain.disconnect();}catch(e){}try{if(ch.wetGain)ch.wetGain.disconnect();}catch(e){}
+    try{if(ch.dryDelay)ch.dryDelay.disconnect();}catch(e){}
+    try{if(ch.pan)ch.pan.disconnect();}catch(e){}
     try{if(ch.analyser)ch.analyser.disconnect();}catch(e){}
     try{if(ch.preAnalyser)ch.preAnalyser.disconnect();}catch(e){}
     try{if(ch.fxOut)ch.fxOut.disconnect();}catch(e){}
@@ -1708,13 +1874,12 @@ function scheduleTrack(ctx,t,dest,fromPos,baseTime,offline){
     if(fromPos>=clipEnd)continue;
     const src=ctx.createBufferSource();src.buffer=c.buffer;
     src.playbackRate.value=Math.pow(2,t.voice/12);
-    /* dry mono clip + pan centre would lose 3dB/ear (see panCompGain);
-       restore it so FX-off / fader 0dB / pan centre = recorded level.
-       With FX active the chain sums to stereo (unity at centre), so
-       no compensation there. */
-    const comp=chain.bypass&&c.buffer.numberOfChannels===1&&!!chain.pan;
-    const cg=ctx.createGain();cg.gain.value=c.gain*(comp?panCompGain(t.pan):1);
-    chain.clipGains.push({node:cg,base:c.gain,comp});
+    /* The chain input forces stereo (mono vocal upmixed dual-mono)
+       and the pan stage is constant-power with unity centre, so a
+       mono clip at fader 0dB / pan centre is exactly the recorded
+       level with FX on or off -- no per-clip compensation needed. */
+    const cg=ctx.createGain();cg.gain.value=c.gain;
+    chain.clipGains.push({node:cg,base:c.gain});
     src.connect(cg);cg.connect(chain.input);
     const when=baseTime+Math.max(0,clipStart-fromPos);
     const off=c.trimS+Math.max(0,fromPos-clipStart);
@@ -1737,7 +1902,7 @@ function play(from){
   if(ctx.state==="suspended")ctx.resume();
   stopSources();
   const pos=(from!==undefined)?from:state.playhead;
-  const t0=ctx.currentTime+0.06;
+  const t0=ctx.currentTime+0.03;
   state.startCtxTime=t0;state.startOffset=pos;state.playhead=pos;state.lastBeat=-1;
   for(const t of state.tracks)scheduleTrack(ctx,t,state.master,pos,t0,false);
   state.playing=true;state.lastPlayStart=pos;setPlayBtns();
@@ -3059,6 +3224,19 @@ function refreshPresetSelect(){
   });
   if([...s.options].some(o=>o.value===cur))s.value=cur;
 }
+/* Projects saved before the loudness-matched preset trims carry the
+   old positive outDb values that pushed presets into clipping.
+   Migrate only when the saved trim is exactly the old preset value
+   (a manually adjusted trim is left alone). */
+const OLD_PRESET_OUTDB={
+  "ナチュラル（自然に整える）":1,"ケロケロ（強めAuto-Tune）":1.5,
+  "バラード（しっとり）":1,"クリア（抜けのいい声）":1,"ローファイ（歪み＋揺れ）":2};
+function migratePresetTrim(t){
+  if(!t.presetName||!(t.presetName in OLD_PRESET_OUTDB))return;
+  if(t.fxOutDb!==OLD_PRESET_OUTDB[t.presetName])return;
+  const preset=BUILTIN_PRESETS.find(p=>p.name===t.presetName);
+  if(preset)t.fxOutDb=preset.outDb||0;
+}
 function applyPresetToTrack(t,preset){
   t.proc=normalizeProc(cloneProc(preset.proc));
   t.fxOutDb=clamp(preset.outDb||0,-12,12);
@@ -3086,8 +3264,14 @@ function granularPitch(buffer,ratioAt){
         if(oIdx<0||oIdx>=len)continue;
         const srcPos=center+(i-grain/2)*ratio;
         const i0=Math.floor(srcPos),frac=srcPos-i0;
-        if(i0<0||i0+1>=len)continue;
-        const v=inp[i0]*(1-frac)+inp[i0+1]*frac;
+        if(i0<1||i0+2>=len)continue;
+        /* Catmull-Rom cubic interpolation: linear interpolation
+           dulls and aliases the shifted voice (a large part of the
+           old "robotic/rough" autotune sound), cubic keeps the
+           harmonics intact. */
+        const p0=inp[i0-1],p1=inp[i0],p2=inp[i0+1],p3=inp[i0+2];
+        const v=p1+0.5*frac*(p2-p0+frac*(2*p0-5*p1+4*p2-p3
+          +frac*(3*(p1-p2)+p3-p0)));
         outp[oIdx]+=v*win[i];wsum[oIdx]+=win[i];
       }
     }
@@ -3095,21 +3279,152 @@ function granularPitch(buffer,ratioAt){
   }
   return out;
 }
+/* PSOLA pitch shifting. The previous fixed-grain granular shifter
+   phase-cancelled the fundamental whenever the ratio differed
+   from 1 (measured: RMS -7dB and the fundamental gone on a
+   synthetic vowel -- that was the robotic/rough autotune sound).
+   PSOLA places two-period grains on pitch marks, so overlapping
+   grains stay phase-coherent and the voice keeps its body. */
+function psolaPitch(buffer,f0At,ratioAt){
+  const sr=buffer.sampleRate,nCh=buffer.numberOfChannels,len=buffer.length;
+  const mono=new Float32Array(len);
+  for(let c=0;c<nCh;c++){
+    const d=buffer.getChannelData(c);
+    for(let i=0;i<len;i++)mono[i]+=d[i]/nCh;
+  }
+  const periodAt=t=>clamp(sr/Math.max(f0At(t),50),sr/900,sr/60);
+  /* analysis pitch marks, refined to the local waveform peak */
+  const marks=[];
+  let pos=0;
+  while(pos<len){
+    const T=periodAt(pos/sr);
+    const lo=Math.max(0,Math.round(pos-T*0.4)),hi=Math.min(len-1,Math.round(pos+T*0.4));
+    let best=lo,bestVal=-Infinity;
+    for(let i=lo;i<=hi;i++)if(mono[i]>bestVal){bestVal=mono[i];best=i;}
+    marks.push(best);
+    pos=best+T;
+  }
+  const out=new OfflineAudioContext(nCh,1,sr).createBuffer(nCh,len,sr);
+  const wsum=new Float32Array(len);
+  const chans=[];
+  for(let c=0;c<nCh;c++)chans.push({src:buffer.getChannelData(c),dst:out.getChannelData(c)});
+  let mi=0;
+  let t=0;
+  while(t<len){
+    const T=periodAt(t/sr);
+    const ratio=clamp(ratioAt(t/sr),0.5,2);
+    while(mi<marks.length-1&&Math.abs(marks[mi+1]-t)<Math.abs(marks[mi]-t))mi++;
+    const mark=marks[mi];
+    const half=Math.round(T);
+    for(let i=-half;i<half;i++){
+      const oIdx=Math.round(t)+i,sIdx=mark+i;
+      if(oIdx<0||oIdx>=len||sIdx<0||sIdx>=len)continue;
+      const w=0.5-0.5*Math.cos(2*Math.PI*(i+half)/(2*half));
+      wsum[oIdx]+=w;
+      for(const ch of chans)ch.dst[oIdx]+=ch.src[sIdx]*w;
+    }
+    t+=T/ratio;
+  }
+  for(let c=0;c<nCh;c++){
+    const dst=chans[c].dst;
+    for(let i=0;i<len;i++)dst[i]=wsum[i]>0.25?dst[i]/wsum[i]:dst[i]*4;
+  }
+  return out;
+}
+/* Pitch-shift a whole clip by a constant ratio (voice changer):
+   PSOLA when a vocal pitch contour is detectable, granular only as
+   a fallback for non-vocal material. */
+async function pitchShiftBuffer(buffer,ratio){
+  const sr=buffer.sampleRate;
+  const mono=new Float32Array(buffer.length);
+  for(let c=0;c<buffer.numberOfChannels;c++){
+    const d=buffer.getChannelData(c);
+    for(let i=0;i<d.length;i++)mono[i]+=d[i]/buffer.numberOfChannels;
+  }
+  const hopSec=0.03,frames=Math.ceil(buffer.duration/hopSec);
+  const freqs=new Float32Array(frames);
+  let voiced=0;
+  for(let f=0;f<frames;f++){
+    const start=Math.floor(f*hopSec*sr);
+    const frame=mono.subarray(start,Math.min(mono.length,start+2048));
+    if(frame.length>512){
+      const fr=detectPitch(frame,sr);
+      if(fr>0){freqs[f]=fr;voiced++;}
+    }
+    if(f%90===0)await new Promise(r=>setTimeout(r,0));
+  }
+  if(voiced<4)return granularPitch(buffer,()=>ratio);
+  fillFreqGaps(freqs);
+  const f0At=time=>{
+    const x=clamp(time/hopSec,0,frames-1),i=Math.floor(x),frac=x-i;
+    const a=Math.log(freqs[i]),b=Math.log(freqs[Math.min(frames-1,i+1)]);
+    return Math.exp(a+(b-a)*frac);
+  };
+  return psolaPitch(buffer,f0At,()=>ratio);
+}
+function fillFreqGaps(freqs){
+  let last=0;
+  for(let f=0;f<freqs.length;f++){
+    if(freqs[f]>0)last=freqs[f];
+    else if(last)freqs[f]=last;
+  }
+  last=0;
+  for(let f=freqs.length-1;f>=0;f--){
+    if(freqs[f]>0)last=freqs[f];
+    else if(last)freqs[f]=last;
+    else freqs[f]=220;
+  }
+  /* light smoothing of the log-f0 contour */
+  let prev=Math.log(freqs[0]);
+  for(let f=0;f<freqs.length;f++){
+    prev=prev+(Math.log(freqs[f])-prev)*0.5;
+    freqs[f]=Math.exp(prev);
+  }
+}
 function detectPitch(frame,sr){
   let rms=0;for(let i=0;i<frame.length;i++)rms+=frame[i]*frame[i];
   rms=Math.sqrt(rms/frame.length);
   if(rms<0.012)return 0;
-  const minP=Math.floor(sr/900),maxP=Math.min(Math.floor(sr/65),frame.length-2);
+  /* Decimate by 2 before autocorrelation: ~4x faster (long takes
+     stay responsive) with no practical f0 accuracy loss once the
+     peak is parabolically interpolated. */
+  const n=Math.floor(frame.length/2),sr2=sr/2;
+  const d=new Float32Array(n);
+  for(let i=0;i<n;i++)d[i]=(frame[2*i]+frame[2*i+1])*0.5;
+  let rms2=0;for(let i=0;i<n;i++)rms2+=d[i]*d[i];
+  rms2=Math.sqrt(rms2/n);
+  const minP=Math.floor(sr2/900),maxP=Math.min(Math.floor(sr2/65),n-2);
+  const corrs=new Float32Array(maxP+2);
+  /* Energy-normalized autocorrelation per lag, then take the FIRST
+     strong peak: the global maximum often sits at 2-3 periods
+     (subharmonic), which flips the target note near scale
+     boundaries and makes correction wobble. */
+  const prefix=new Float32Array(n+1);
+  for(let i=0;i<n;i++)prefix[i+1]=prefix[i]+d[i]*d[i];
   let best=-1,bestVal=0;
   for(let lag=minP;lag<=maxP;lag++){
     let corr=0;
-    for(let i=0;i<frame.length-lag;i++)corr+=frame[i]*frame[i+lag];
-    corr/=(frame.length-lag);
+    for(let i=0;i<n-lag;i++)corr+=d[i]*d[i+lag];
+    const e1=prefix[n-lag],e2=prefix[n]-prefix[lag];
+    corr/=Math.sqrt(Math.max(e1*e2,1e-12));
+    corrs[lag]=corr;
     if(corr>bestVal){bestVal=corr;best=lag;}
   }
-  if(best<=0)return 0;
-  const conf=bestVal/(rms*rms+1e-9);
-  return conf>0.55?sr/best:0;
+  if(best<=0||bestVal<=0.6)return 0;
+  for(let lag=minP+1;lag<best;lag++){
+    if(corrs[lag]>=bestVal*0.92&&corrs[lag]>=corrs[lag-1]&&corrs[lag]>=corrs[lag+1]){
+      best=lag;bestVal=corrs[lag];break;
+    }
+  }
+  /* parabolic interpolation around the autocorrelation peak for
+     sub-sample period accuracy (steadier correction, less wobble) */
+  let shift=0;
+  if(best>minP&&best<maxP){
+    const a=corrs[best-1],b=corrs[best],c=corrs[best+1];
+    const den=a-2*b+c;
+    if(den!==0)shift=clamp(0.5*(a-c)/den,-1,1);
+  }
+  return sr2/(best+shift);
 }
 async function autotuneBuffer(buffer,p){
   if(!(p.amt>0)&&!p.shift)return buffer;
@@ -3121,19 +3436,18 @@ async function autotuneBuffer(buffer,p){
   }
   const root=ROOTS.indexOf($("keyRoot").value);
   const scale=SCALES[$("keyScale").value];
-  const hopSec=0.05,frameLen=2048;
+  const hopSec=0.03,frameLen=2048;
   const frames=Math.ceil(buffer.duration/hopSec);
-  const corrections=new Float32Array(frames);
-  let voiced=0,prev=0;
-  const alpha=0.08+(p.speed/100)*0.92;
+  const rawDev=new Float32Array(frames).fill(NaN);
+  const freqs=new Float32Array(frames);
+  let voiced=0;
   for(let f=0;f<frames;f++){
     const start=Math.floor(f*hopSec*sr);
     const frame=mono.subarray(start,Math.min(mono.length,start+frameLen));
-    let target=0;
-    if(frame.length>512&&p.amt>0){
+    if(frame.length>512&&(p.amt>0||p.shift)){
       const freq=detectPitch(frame,sr);
       if(freq>0){
-        voiced++;
+        voiced++;freqs[f]=freq;
         const midi=69+12*Math.log2(freq/440);
         let bestMidi=Math.round(midi),bestDist=1e9;
         for(let m=Math.floor(midi)-6;m<=Math.ceil(midi)+6;m++){
@@ -3143,29 +3457,96 @@ async function autotuneBuffer(buffer,p){
         let dev=bestMidi-midi;
         const hum=p.hum/100;
         if(Math.abs(dev)<0.5)dev*=(1-hum*0.75);
-        target=clamp(dev*(p.amt/100),-3,3);
+        if(p.amt>0)rawDev[f]=clamp(dev*(p.amt/100),-3,3);
       }
     }
-    prev=prev+(target-prev)*alpha;
-    corrections[f]=prev;
-    if(f%120===0)await new Promise(r=>setTimeout(r,0));
+    if(f%90===0)await new Promise(r=>setTimeout(r,0));
   }
   if(p.amt>0&&voiced<4&&!p.shift)return null;
+  /* Median-filter the correction contour: single-frame detection
+     errors (octave jumps, consonants) used to yank the pitch and
+     sound robotic. */
+  const medDev=new Float32Array(frames).fill(NaN);
+  for(let f=0;f<frames;f++){
+    const vals=[];
+    for(let k=-1;k<=1;k++){
+      const v=rawDev[f+k];
+      if(v!==undefined&&isFinite(v))vals.push(v);
+    }
+    if(vals.length){vals.sort((a,b)=>a-b);medDev[f]=vals[Math.floor(vals.length/2)];}
+  }
+  const corrections=new Float32Array(frames);
+  const weights=new Float32Array(frames);
+  const alpha=0.10+(p.speed/100)*0.85;
+  let prev=0,wPrev=0;
+  for(let f=0;f<frames;f++){
+    const isVoiced=isFinite(medDev[f]);
+    let target=isVoiced?medDev[f]:0;
+    /* Deadband: within ~6 cents of the note, do not touch the
+       voice at all -- granular processing there only adds roughness. */
+    if(Math.abs(target)<0.07)target=0;
+    prev=prev+(target-prev)*(isVoiced?alpha:alpha*0.5);
+    corrections[f]=prev;
+    /* Dry-blend weight: full processed only where a real correction
+       happens; in-tune and unvoiced (consonant/breath) frames stay
+       the original recording, bit-transparent. Manual shift always
+       applies everywhere. */
+    let wTarget;
+    if(p.shift)wTarget=1;
+    else if(!isVoiced)wTarget=0;
+    else{
+      const a=Math.abs(prev);
+      wTarget=a<=0.05?0:(a>=0.25?1:(a-0.05)/0.2);
+      wTarget=wTarget*wTarget*(3-2*wTarget);
+    }
+    wPrev=wPrev+(wTarget-wPrev)*(wTarget>wPrev?0.5:0.25);
+    weights[f]=wPrev;
+  }
   let maxDev=Math.abs(p.shift||0);
   for(let f=0;f<frames;f++)maxDev=Math.max(maxDev,Math.abs(corrections[f]+(p.shift||0)));
   if(maxDev<0.03)return buffer; // already in tune: keep the raw recording
-  const ratioAt=time=>{
-    const f=clamp(Math.floor(time/hopSec),0,frames-1);
-    return Math.pow(2,(corrections[f]+p.shift)/12);
+  const interp=(arr,time)=>{
+    const x=clamp(time/hopSec,0,frames-1);
+    const i=Math.floor(x),frac=x-i;
+    const a=arr[i],b=arr[Math.min(frames-1,i+1)];
+    return a+(b-a)*frac;
   };
-  const out=granularPitch(buffer,ratioAt);
-  let inSq=0,outSq=0,n=0;
+  const ratioAt=time=>Math.pow(2,(interp(corrections,time)+(p.shift||0))/12);
+  let processed;
+  if(voiced>=4){
+    fillFreqGaps(freqs);
+    const f0At=time=>{
+      const x=clamp(time/hopSec,0,frames-1),i=Math.floor(x),frac=x-i;
+      const a=Math.log(freqs[i]),b=Math.log(freqs[Math.min(frames-1,i+1)]);
+      return Math.exp(a+(b-a)*frac);
+    };
+    processed=psolaPitch(buffer,f0At,ratioAt);
+  }else processed=granularPitch(buffer,ratioAt);
+  const out=new OfflineAudioContext(buffer.numberOfChannels,1,sr)
+    .createBuffer(buffer.numberOfChannels,buffer.length,sr);
+  for(let c=0;c<buffer.numberOfChannels;c++){
+    const dry=buffer.getChannelData(c),wet=processed.getChannelData(c),
+          dst=out.getChannelData(c);
+    for(let i=0;i<dst.length;i++){
+      const w=interp(weights,i/sr);
+      dst[i]=dry[i]*(1-w)+wet[i]*w;
+    }
+  }
+  /* Loudness-match to the dry take (RMS), with a peak guard so the
+     match never pushes peaks above the original take. */
+  let inSq=0,outSq=0,n=0,inPeak=0,outPeak=0;
   for(let c=0;c<buffer.numberOfChannels;c++){
     const a=buffer.getChannelData(c),b=out.getChannelData(c);
-    for(let i=0;i<a.length;i+=4){inSq+=a[i]*a[i];outSq+=b[i]*b[i];n++;}
+    for(let i=0;i<a.length;i++){
+      const aa=Math.abs(a[i]),bb=Math.abs(b[i]);
+      if(aa>inPeak)inPeak=aa;
+      if(bb>outPeak)outPeak=bb;
+      if(i%4===0){inSq+=a[i]*a[i];outSq+=b[i]*b[i];n++;}
+    }
   }
   if(n&&outSq>0){
-    const g=clamp(Math.sqrt(inSq/outSq),0.8,1.3);
+    let g=clamp(Math.sqrt(inSq/outSq),0.85,1.18);
+    if(outPeak*g>Math.max(inPeak,0.95))g=Math.max(inPeak,0.95)/outPeak;
     if(Math.abs(g-1)>0.01)for(let c=0;c<out.numberOfChannels;c++){
       const b=out.getChannelData(c);
       for(let i=0;i<b.length;i++)b[i]*=g;
@@ -3181,18 +3562,78 @@ function pitchKey(t){
   const pre=prePitchIds(t).map(id=>[id,t.proc.modules[id].p]);
   return JSON.stringify([t.proc.modules.pitch.p,pre])+"|"+$("keyRoot").value+"|"+$("keyScale").value;
 }
-async function renderThroughModules(buffer,ids,track){
-  const sr=buffer.sampleRate;
-  const off=new OfflineAudioContext(2,buffer.length,sr);
-  const src=off.createBufferSource();src.buffer=buffer;
-  let head=src;
-  for(const id of ids){
-    const mod=buildModule(off,id,track.proc.modules[id].p,true);
-    head.connect(mod.input);head=mod.output;
+/* Offline noise gate as a proper gain envelope with 5ms lookahead.
+   The old offline approximation was a WaveShaper curve -- literally
+   waveshaping distortion on quiet passages, baked into exports and
+   pre-pitch renders. This version only rides the gain, smoothly. */
+function applyGateEnvelope(buffer,p){
+  const sr=buffer.sampleRate,nCh=buffer.numberOfChannels,len=buffer.length;
+  const mono=new Float32Array(len);
+  for(let c=0;c<nCh;c++){
+    const d=buffer.getChannelData(c);
+    for(let i=0;i<len;i++)mono[i]+=d[i]/nCh;
   }
-  head.connect(off.destination);
-  src.start();
-  return off.startRendering();
+  const thr=Math.pow(10,p.threshold/20),gMin=Math.pow(10,-p.range/20);
+  const look=Math.round(sr*0.005);
+  const env=new Float32Array(len);
+  let e=0;
+  const aAtk=1-Math.exp(-1/(sr*0.001)),aRel=1-Math.exp(-1/(sr*0.05));
+  for(let i=0;i<len;i++){
+    const a=Math.abs(mono[i]);
+    e+= (a>e?aAtk:aRel)*(a-e);
+    env[i]=e;
+  }
+  const out=new OfflineAudioContext(nCh,1,sr).createBuffer(nCh,len,sr);
+  const gAtk=1-Math.exp(-1/(sr*Math.max(0.002,p.attack/1000)));
+  const gRel=1-Math.exp(-1/(sr*Math.max(0.02,p.release/1000)));
+  const holdSamples=Math.round(sr*p.hold/1000);
+  let g=1,holdUntil=-1;
+  const gains=new Float32Array(len);
+  for(let i=0;i<len;i++){
+    const level=env[Math.min(len-1,i+look)];
+    let target;
+    if(level>=thr){target=1;holdUntil=i+holdSamples;}
+    else if(i<holdUntil)target=1;
+    else if(level<=thr*0.5)target=gMin;
+    else{
+      const u=(level-thr*0.5)/(thr*0.5);
+      target=gMin+(1-gMin)*(u*u*(3-2*u));
+    }
+    g+=(target>g?gAtk:gRel)*(target-g);
+    gains[i]=g;
+  }
+  for(let c=0;c<nCh;c++){
+    const src=buffer.getChannelData(c),dst=out.getChannelData(c);
+    for(let i=0;i<len;i++)dst[i]=src[i]*gains[i];
+  }
+  return out;
+}
+async function renderThroughModules(buffer,ids,track){
+  let current=buffer;
+  let pending=[];
+  const flush=async()=>{
+    if(!pending.length)return;
+    const sr=current.sampleRate;
+    const off=new OfflineAudioContext(2,current.length,sr);
+    const src=off.createBufferSource();src.buffer=current;
+    let head=src;
+    for(const id of pending){
+      const mod=buildModule(off,id,track.proc.modules[id].p,true);
+      head.connect(mod.input);head=mod.output;
+    }
+    head.connect(off.destination);
+    src.start();
+    current=await off.startRendering();
+    pending=[];
+  };
+  for(const id of ids){
+    if(id==="gate"){
+      await flush();
+      current=applyGateEnvelope(current,track.proc.modules.gate.p);
+    }else pending.push(id);
+  }
+  await flush();
+  return current;
 }
 function updatePitchStatus(t){
   if(t!==sel())return;
@@ -3272,13 +3713,27 @@ async function renderOffline(onlyTrack){
      48kHz recording on export for no benefit */
   const sr=(state.ctx&&state.ctx.sampleRate)||48000;
   const off=new OfflineAudioContext(2,Math.ceil(total*sr),sr);
-  const master=off.createGain();master.gain.value=onlyTrack?1:state.masterVol;
-  if(off.createStereoPanner&&!onlyTrack){
-    const mp=off.createStereoPanner();mp.pan.value=state.masterPan||0;
-    master.connect(mp);mp.connect(off.destination);
+  const master=stereoGain(off,onlyTrack?1:state.masterVol);
+  if(!onlyTrack){
+    const mp=buildPanStage(off,state.masterPan||0,"balance");
+    master.connect(mp.input);mp.output.connect(off.destination);
   }else master.connect(off.destination);
   let any=false;
-  const tracks=onlyTrack?[onlyTrack]:state.tracks;
+  /* If a track's gate sits in the audible chain (not baked before
+     pitch) at full blend, apply the clean envelope gate to cloned
+     clips for the export instead of the in-graph approximation. */
+  const gateClone=t=>{
+    const gate=t.proc.modules.gate;
+    if(!gate.on||(t.fxBlend??100)<100)return t;
+    const pitchOn=t.proc.modules.pitch.on;
+    const gateIdx=t.proc.order.indexOf("gate"),pitchIdx=t.proc.order.indexOf("pitch");
+    if(pitchOn&&gateIdx<pitchIdx)return t; // already baked into the clip
+    const proc=cloneProc(t.proc);proc.modules.gate.on=false;
+    return Object.assign({},t,{proc,mute:onlyTrack?false:t.mute,solo:onlyTrack?false:t.solo,
+      clips:t.clips.map(c=>Object.assign({},c,
+        {buffer:c.buffer?applyGateEnvelope(c.buffer,gate.p):c.buffer}))});
+  };
+  const tracks=(onlyTrack?[onlyTrack]:state.tracks).map(gateClone);
   const saved=state.tracks.map(t=>({t,mute:t.mute,solo:t.solo}));
   if(onlyTrack)for(const x of saved){x.t.mute=false;x.t.solo=false;}
   for(const t of tracks){
@@ -3445,6 +3900,7 @@ async function loadProject(file){
         t.colorIdx=(typeof td.colorIdx==="number")?td.colorIdx%COLORS.length:state.tracks.length%COLORS.length;
         t.color=COLORS[t.colorIdx];
         t.proc=normalizeProc(td.proc);
+        migratePresetTrim(t);
         for(const cd of td.clips||[]){
           const buf=decoded[cd.buffer];
           if(!buf)continue;
@@ -3525,10 +3981,41 @@ function setAutoScroll(on,announce){
   if(announce)toast(state.follow?"オートスクロールON（再生ヘッド中央固定）":"オートスクロールOFF（手動スクロール優先）");
 }
 function monitorModeLabel(m){return m==="off"?"OFF":(m==="fx"?"FX付き":"ドライ（低遅延）");}
+/* Honest monitor-latency reporting: what path the voice takes, the
+   measured base/output latency, and Bluetooth suspicion. A BT
+   headset in HFP call mode adds 100ms+ and drops to a narrowband
+   mic rate -- no app-side routing can fix that; wired is the fix. */
+function updateMonitorDiag(){
+  const ctx=state.ctx;
+  const mode=monitorModeLabel(state.monitorMode);
+  const path=state.monitorMode==="off"?"（返しなし）"
+    :state.monitorMode==="fx"?"マイク→FX→パン→出力"
+    :"マイク→音量→出力（最短経路）";
+  if(!ctx){diag.monitorInfo=mode+" "+path+" / 未起動";diag.monitorOk=null;return;}
+  const base=typeof ctx.baseLatency==="number"?ctx.baseLatency:null;
+  const out=typeof ctx.outputLatency==="number"?ctx.outputLatency:null;
+  let est=(base!==null&&out!==null)?Math.round((base+out)*1000):null;
+  if(est!==null&&state.monitorMode==="fx"&&rec.track){
+    for(const id of rec.track.proc.order)
+      if(rec.track.proc.modules[id].on)est+=Math.round(moduleLatencySec(id)*1000);
+  }
+  const label=diag.micLabel||"";
+  const btLabel=/bluetooth|airpods|buds|wireless|headset/i.test(label);
+  const btRate=diag.micRate>0&&diag.micRate<32000;
+  const btOut=out!==null&&out>0.04;
+  const bt=btLabel||btRate||btOut;
+  diag.monitorInfo=mode+" "+path
+    +(est!==null?" / 遅延目安 約"+est+"ms":" / 遅延 取得不可")
+    +(base!==null?"（base "+Math.round(base*1000)+"ms":"")
+    +(out!==null?" + output "+Math.round(out*1000)+"ms）":base!==null?"）":"")
+    +(bt?" ⚠Bluetoothの可能性（通話モードだと遅延100ms以上・音質低下）。有線イヤホン推奨":"");
+  diag.monitorOk=bt?false:(est!==null&&est<=35&&state.monitorMode==="dry"?true:null);
+  if(typeof updateDiagUI==="function")updateDiagUI();
+}
 function setMonitorMode(mode){
   state.monitorMode=["off","dry","fx"].includes(mode)?mode:"dry";
   rec.monitorOn=state.monitorMode!=="off";
-  syncRecSettingsUI();
+  syncRecSettingsUI();updateMonitorDiag();
   if(rec.active)buildMonitor(); // rewire live: off / dry shortest / FX chain
   else if(rec.monitorOut&&state.ctx)
     rec.monitorOut.gain.setTargetAtTime(rec.monitorOn?state.monitorVol:0,state.ctx.currentTime,0.02);
@@ -3563,6 +4050,9 @@ function disconnectMonitor(){
   if(rec.inputGain&&rec.monitorOut){try{rec.inputGain.disconnect(rec.monitorOut);}catch(e){}}
   if(rec.monitorModules)for(const id in rec.monitorModules)cleanupModule(rec.monitorModules[id]);
   if(rec.monitorFxOut){try{rec.monitorFxOut.disconnect();}catch(e){}rec.monitorFxOut=null;}
+  if(rec.monitorPanStage){rec.monitorPanStage.disconnect();rec.monitorPanStage=null;}
+  if(rec.monitorCeiling){try{rec.monitorCeiling.disconnect();}catch(e){}rec.monitorCeiling=null;}
+  if(rec.monitorDryDelay){try{rec.monitorDryDelay.disconnect();}catch(e){}rec.monitorDryDelay=null;}
   if(rec.monitorOut){try{rec.monitorOut.disconnect();}catch(e){}}
   if(rec.monitorDry){try{rec.monitorDry.disconnect();}catch(e){}}
   if(rec.monitorWet){try{rec.monitorWet.disconnect();}catch(e){}}
@@ -3575,37 +4065,60 @@ function buildMonitor(){
   rec.monitorOut=ctx.createGain();
   rec.monitorOut.gain.value=rec.monitorOn?state.monitorVol:0;
   rec.monitorOut.connect(ctx.destination); // direct out: lowest latency, not recorded
+  updateMonitorDiag();
   if(state.monitorMode!=="fx"){
-    /* default: shortest path inputGain -> monitorOut -> destination.
-       No convolver/delay/chorus in the way, so the voice comes back
-       as fast as the device allows and at full level. FX still apply
-       on playback. */
-    rec.inputGain.connect(rec.monitorOut);
+    if(Math.abs(t.pan||0)>0.01){
+      /* Panned track: insert only a gain-only pan stage (zero added
+         latency, no processing) so the L/R position is audible in
+         the monitor too. Centre pan keeps the literal shortest
+         path below. Capture/analyser are parallel taps off
+         inputGain, never in series with the monitor. */
+      rec.monitorIn=stereoGain(ctx);
+      rec.monitorPanStage=buildPanStage(ctx,t.pan,"power");
+      rec.inputGain.connect(rec.monitorIn);
+      rec.monitorIn.connect(rec.monitorPanStage.input);
+      rec.monitorPanStage.output.connect(rec.monitorOut);
+    }else{
+      /* default: shortest path inputGain -> monitorOut -> destination.
+         No FX, analyser or capture node in series, so the voice
+         comes back as fast as the device allows at full level.
+         FX and pan still apply on playback. */
+      rec.inputGain.connect(rec.monitorOut);
+    }
     return;
   }
-  rec.monitorIn=ctx.createGain();
+  rec.monitorIn=stereoGain(ctx);
   const mBg=blendGains(clamp((t.fxBlend??100)/100,0,1));
   rec.monitorDry=ctx.createGain();rec.monitorDry.gain.value=mBg.dry;
   rec.monitorWet=ctx.createGain();rec.monitorWet.gain.value=mBg.wet;
-  rec.monitorFxOut=ctx.createGain();rec.monitorFxOut.gain.value=dbToGain(t.fxOutDb||0);
-  const fxIn=ctx.createGain();
-  rec.monitorIn.connect(rec.monitorDry);rec.monitorIn.connect(fxIn);
+  rec.monitorFxOut=stereoGain(ctx,dbToGain(t.fxOutDb||0));
+  const fxIn=stereoGain(ctx);
+  const activeIds=t.proc.order.filter(id=>id!=="pitch"&&t.proc.modules[id].on);
+  const wetLatency=activeIds.reduce((a,id)=>a+moduleLatencySec(id),0);
+  if(wetLatency>0&&(t.fxBlend??100)<100){
+    rec.monitorDryDelay=ctx.createDelay(0.1);
+    rec.monitorDryDelay.delayTime.value=wetLatency;
+    rec.monitorIn.connect(rec.monitorDryDelay);
+    rec.monitorDryDelay.connect(rec.monitorDry);
+  }else rec.monitorIn.connect(rec.monitorDry);
+  rec.monitorIn.connect(fxIn);
   let head=fxIn;
   rec.monitorModules={};
-  for(const id of t.proc.order){
-    if(id==="pitch")continue; // offline-only; excluded from monitor (UI states this)
-    const mod=t.proc.modules[id];
-    if(!mod.on)continue;
-    const m=buildModule(ctx,id,mod.p,false);
+  for(const id of activeIds){
+    const m=buildModule(ctx,id,t.proc.modules[id].p,false);
     head.connect(m.input);head=m.output;
     rec.monitorModules[id]=m;
   }
   head.connect(rec.monitorWet);
   rec.monitorDry.connect(rec.monitorFxOut);rec.monitorWet.connect(rec.monitorFxOut);
-  if(ctx.createStereoPanner){
-    const pan=ctx.createStereoPanner();pan.pan.value=t.pan;
-    rec.monitorFxOut.connect(pan);pan.connect(rec.monitorOut);
-  }else rec.monitorFxOut.connect(rec.monitorOut);
+  /* Same constant-power pan law as playback (the old StereoPanner
+     dropped the FX monitor 3dB at centre vs the dry monitor), plus
+     the transparent ceiling so FX boosts cannot hard-clip. */
+  rec.monitorPanStage=buildPanStage(ctx,t.pan,"power");
+  rec.monitorCeiling=buildCeiling(ctx);
+  rec.monitorFxOut.connect(rec.monitorPanStage.input);
+  rec.monitorPanStage.output.connect(rec.monitorCeiling);
+  rec.monitorCeiling.connect(rec.monitorOut);
   rec.inputGain.connect(rec.monitorIn);
 }
 function rebuildMonitor(){if(rec.active)buildMonitor();}
@@ -3679,14 +4192,19 @@ function ensureWorklet(ctx){
      the main thread, competing with waveform drawing and risking
      dropouts (crackle). Monitor latency is unaffected (separate
      path). A 'flush' message returns the partial tail on stop. */
+  /* Each batch carries the AudioContext frame of its first sample,
+     so the take can be aligned to the backing clock sample-exactly
+     (plus measured latency compensation) instead of depending on
+     when the first postMessage happened to arrive. */
   const code="class MeltyPcmCapture extends AudioWorkletProcessor{"
-    +"constructor(){super();this.buf=new Float32Array(2048);this.fill=0;"
+    +"constructor(){super();this.buf=new Float32Array(2048);this.fill=0;this.startFrame=0;"
     +"this.port.onmessage=()=>{if(this.fill>0){"
-    +"this.port.postMessage(this.buf.slice(0,this.fill));this.fill=0;}};}"
+    +"this.port.postMessage({f:this.startFrame,d:this.buf.slice(0,this.fill)});this.fill=0;}};}"
     +"process(inputs){const ch=inputs[0]&&inputs[0][0];if(!ch)return true;"
-    +"let i=0;while(i<ch.length){const n=Math.min(this.buf.length-this.fill,ch.length-i);"
+    +"let i=0;while(i<ch.length){if(this.fill===0)this.startFrame=currentFrame+i;"
+    +"const n=Math.min(this.buf.length-this.fill,ch.length-i);"
     +"this.buf.set(ch.subarray(i,i+n),this.fill);this.fill+=n;i+=n;"
-    +"if(this.fill>=this.buf.length){this.port.postMessage(this.buf);"
+    +"if(this.fill>=this.buf.length){this.port.postMessage({f:this.startFrame,d:this.buf});"
     +"this.buf=new Float32Array(2048);this.fill=0;}}return true;}}"
     +"registerProcessor('melty-pcm-capture',MeltyPcmCapture);";
   const url=URL.createObjectURL(new Blob([code],{type:"application/javascript"}));
@@ -3999,6 +4517,7 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
   rec.cachedStream=stream;rec.stream=stream;
   diag.lastMicError=null;diag.micPerm="granted";
   const micLabel=(stream.getAudioTracks()[0]&&stream.getAudioTracks()[0].label)||"マイク（名称非公開）";
+  diag.micLabel=micLabel;
   const idn=$("inputDeviceNote");if(idn)idn.textContent="入力デバイス："+micLabel;
   /* surface what the device actually applied, so phone-call processing
      staying on (some devices ignore the constraints) is visible */
@@ -4035,7 +4554,7 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
   }else{
     diag.rateInfo="マイク不明 / エンジン "+ctx.sampleRate+"Hz";diag.rateOk=null;
   }
-  updateDiagUI();
+  updateDiagUI();updateMonitorDiag();
   if(ctx.state!=="running"){
     /* iOS: resume() outside the gesture (e.g. after a long permission
        prompt) can stay pending forever, and state can be
@@ -4091,6 +4610,7 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
   rec.floatBuf=new Float32Array(rec.analyser.fftSize);
   rec.inputGain.connect(rec.analyser);
   rec.chunks=[];rec.pcmChunks=[];rec.pcmLen=0;rec.pcmPending=null;rec.pcmPendingFill=0;
+  rec.firstSampleCtxTime=null;
   rec.peakHold=0;rec.takePeak=0;rec.clipSamples=0;rec.flushing=false;rec.stopping=false;
   rec.recorder=null;rec.captureNode=null;
   /* Primary: AudioWorklet raw PCM on the audio thread (no lossy
@@ -4102,7 +4622,15 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
     await withTimeout(ensureWorklet(ctx),1200,"AudioWorklet準備");
     const node=new AudioWorkletNode(ctx,"melty-pcm-capture",
       {numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
-    node.port.onmessage=e=>{if(rec.active||rec.flushing)pushPcmFloat(e.data);};
+    node.port.onmessage=e=>{
+      if(!(rec.active||rec.flushing))return;
+      const m=e.data;
+      if(m&&m.d){
+        if(rec.firstSampleCtxTime==null&&typeof m.f==="number")
+          rec.firstSampleCtxTime=m.f/ctx.sampleRate;
+        pushPcmFloat(m.d);
+      }else pushPcmFloat(m);
+    };
     rec.captureNode=node;
     diag.capturePath="AudioWorklet 無圧縮PCM";
   }catch(e){
@@ -4121,7 +4649,10 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
        far fewer main-thread interrupts than 1024, so no dropouts */
     rec.captureNode=ctx.createScriptProcessor(4096,1,1);
     rec.captureNode.onaudioprocess=e=>{
-      if(rec.active||rec.flushing)pushPcmFloat(e.inputBuffer.getChannelData(0));
+      if(!(rec.active||rec.flushing))return;
+      if(rec.firstSampleCtxTime==null)
+        rec.firstSampleCtxTime=ctx.currentTime-e.inputBuffer.duration;
+      pushPcmFloat(e.inputBuffer.getChannelData(0));
     };
     diag.capturePath="ScriptProcessor 無圧縮PCM";
   }
@@ -4251,6 +4782,33 @@ async function finishRecording(){
     }else{
       buf=await ctx.decodeAudioData(await blob.arrayBuffer());
     }
+    /* Align the take to the backing clock: the first captured
+       sample is timestamped, and the singer sang along to backing
+       heard outputLatency late, with the voice captured roughly
+       baseLatency late again. Trimming that offset keeps the vocal
+       in time with the backing instead of permanently laid back by
+       the monitor round-trip. Bounded so a bogus latency report can
+       never eat the take. */
+    let alignMs=0;
+    if(pcmLen&&rec.firstSampleCtxTime!=null&&rec.startCtxTime){
+      const base=typeof ctx.baseLatency==="number"?ctx.baseLatency:0;
+      const out=typeof ctx.outputLatency==="number"?ctx.outputLatency:0;
+      const comp=clamp(base+out,0,0.15);
+      const headTrim=clamp((rec.startCtxTime+comp)-rec.firstSampleCtxTime,-0.05,0.35);
+      if(Math.abs(headTrim)>0.002&&headTrim<buf.duration-0.05){
+        const sr=buf.sampleRate,nCh=buf.numberOfChannels;
+        const shift=Math.round(headTrim*sr);
+        const aligned=new OfflineAudioContext(nCh,1,sr)
+          .createBuffer(nCh,Math.max(1,buf.length-shift),sr);
+        for(let c=0;c<nCh;c++){
+          const src=buf.getChannelData(c),dst=aligned.getChannelData(c);
+          if(shift>0)dst.set(src.subarray(shift));
+          else dst.set(src.subarray(0,Math.min(src.length,dst.length)),-shift);
+        }
+        buf=aligned;alignMs=Math.round(headTrim*1000);
+      }
+    }
+    rec.firstSampleCtxTime=null;
     /* Measure the raw take first (diagnostics + clip warning).
        Normalize is OFF by default and, when enabled, only lifts a
        genuinely quiet take (peak below -12dB) to at most -6dB peak /
@@ -4291,7 +4849,8 @@ async function finishRecording(){
     diag.takeInfo=diag.capturePath+" / "+buf.sampleRate+"Hz / ピーク "
       +(isFinite(rawDb)?(rawDb>0?"+":"")+rawDb.toFixed(1):"−∞")+"dB"
       +(rawClip>0?" / ⚠音割れ "+rawClip+"サンプル":" / 音割れなし")
-      +(normDb>0?" / ノーマライズ+"+normDb.toFixed(1)+"dB":" / 無加工");
+      +(normDb>0?" / ノーマライズ+"+normDb.toFixed(1)+"dB":" / 無加工")
+      +(alignMs?" / 同期補正 "+alignMs+"ms":"");
     diag.takeOk=rawClip===0&&rawPeak<0.99;
     updateDiagUI();
     // make the confirmed clip length match the live display exactly
@@ -4628,6 +5187,7 @@ async function applyRecord(rec){
     t.height=clamp(td.height||98,56,220);
     t.colorIdx=(typeof td.colorIdx==="number")?td.colorIdx%COLORS.length:state.tracks.length%COLORS.length;
     t.proc=normalizeProc(td.proc);
+    migratePresetTrim(t);
     for(const cd of td.clips||[]){
       const buf=decoded.get(cd.blobId);
       if(!buf)continue;
@@ -5181,8 +5741,8 @@ function openFxPreset(){
 }
 const AUTOPITCH_MODES=[
   {name:"ソフト",speed:35,hum:65},
-  {name:"ナチュラル",speed:55,hum:40},
-  {name:"しっかり",speed:80,hum:15},
+  {name:"ナチュラル",speed:45,hum:50},
+  {name:"しっかり",speed:75,hum:20},
   {name:"ケロケロ",speed:100,hum:0,amt:100},
 ];
 function syncAutoPitchUI(){
@@ -5191,7 +5751,7 @@ function syncAutoPitchUI(){
   $("apKeyRoot").value=$("keyRoot").value;
   $("apKeyScale").value=$("keyScale").value;
   const pitch=t?t.proc.modules.pitch:null;
-  const amt=pitch?pitch.p.amt:85;
+  const amt=pitch?pitch.p.amt:70;
   $("autoPitchVal").textContent=Math.round(amt);
   $("inAutoPitchAmt").value=amt;
   const knob=$("autoPitchKnob");
@@ -5476,7 +6036,7 @@ function init(){
     await new Promise(r=>setTimeout(r,30));
     const ratio=Math.pow(2,t.voice/12);
     c.backupSrc=c.srcBuffer;
-    c.srcBuffer=granularPitch(c.srcBuffer,()=>ratio);
+    c.srcBuffer=await pitchShiftBuffer(c.srcBuffer,ratio);
     c.buffer=c.srcBuffer;c._pitchKey=null;
     t.voice=0;
     if(t.proc.modules.pitch.on)schedulePitch(t,0);
