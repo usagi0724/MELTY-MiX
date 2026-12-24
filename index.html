@@ -450,6 +450,16 @@ input[type="range"]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;b
 .diag-rows .ok{color:var(--mint)} .diag-rows .bad{color:#ffb020}
 .diag-note{font-size:12px;font-weight:300;line-height:1.7;color:var(--dim);margin:10px 0 0}
 .diag-note.warn{color:#ffe9a8}
+.latency-big{border:1px solid var(--line2);border-radius:14px;background:rgba(255,46,136,.08);padding:12px 14px;margin:0 0 12px}
+.latency-big .lat-head{font-size:12px;font-weight:500;color:var(--pink3);letter-spacing:.02em}
+.latency-big .lat-total{font-size:40px;font-weight:600;line-height:1.15;color:var(--ink);letter-spacing:-.02em}
+.latency-big .lat-total span{font-size:17px;font-weight:500;color:var(--pink2);margin-left:3px}
+.latency-big .lat-total small{font-size:15px;font-weight:500;color:var(--pink2)}
+.latency-big .lat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin-top:8px}
+.latency-big .lat-grid div{background:rgba(13,7,22,.55);border:1px solid rgba(85,48,110,.45);border-radius:10px;padding:7px 10px;min-width:0}
+.latency-big .lat-grid span{display:block;font-size:11px;color:var(--dim);word-break:break-all}
+.latency-big .lat-grid b{display:block;font-size:17px;font-weight:600;color:var(--ink);word-break:break-all}
+.latency-big .lat-note{font-size:12px;font-weight:300;line-height:1.7;color:var(--sub);margin:9px 0 0}
 details.diag-details{margin-top:12px;border:1px solid var(--line);border-radius:16px;background:rgba(23,14,34,.85);padding:4px 15px 14px}
 details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;color:var(--pink3);font-size:14px}
 .recbar .rec-stop{min-height:48px;padding:10px 18px}
@@ -608,7 +618,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <label class="mon-vol">モニター音量 <input type="range" id="monitorVol" min="0" max="150" value="100" aria-label="モニター音量"><output id="monitorVolOut">100%</output></label>
     <button class="icon-btn" id="btnRecScroll" aria-pressed="true">オートスクロール</button>
   </div>
-  <p class="rec-note">電話用の音声処理（エコー除去・ノイズ抑制・自動音量）は切って、無圧縮PCMで録音しています。モニター「ドライ」は素の声を最短経路で返す低遅延モードです（パンは反映されます。FXは再生時にかかります）。「FX付き」はFX込みで聞けますが遅延が増える場合があります。Bluetoothイヤホンは通話モードになると100ms以上遅れて音質も落ちるので有線推奨（設定の診断に遅延の実測と警告が出ます）。スピーカーだとハウリング注意。モニター音は録音データに焼き込まれません。</p>
+  <p class="rec-note">電話用の音声処理（エコー除去・ノイズ抑制・自動音量）は切って、無圧縮PCMで録音しています。モニター「ドライ」は素の声を最短経路で返す低遅延モードです（パンは反映されます。FXは再生時にかかります）。「FX付き」はFX込みで聞けますが遅延が増える場合があります。有線でもiOS Safari／WebAudioの入力＋出力バッファ分の遅れは残ります（設定の環境診断にbaseLatency／outputLatency／推定合計を大きく表示します。その数値をそのまま伝えてください）。スピーカーだとハウリング注意。モニター音は録音データに焼き込まれません。</p>
   <button class="act rec rec-stop" id="btnRecStop">■ 停止して取り込む</button>
   <button class="icon-btn" id="btnRecClose">バーを隠す</button>
 </div>
@@ -730,7 +740,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
     <input type="range" id="metroVol" min="0" max="100" value="70" aria-label="メトロノーム音量"></div>
   <p class="note" id="inputDeviceNote">入力デバイス：未取得（RECを押すとマイク許可後に表示されます）</p>
   <h3>マイク録音（音質・モニター）</h3>
-  <p class="hint" style="margin-bottom:8px">電話用の音声処理（エコー除去・ノイズ抑制・自動音量調整）は切って、音楽録音として無圧縮PCMで録ります。入力ゲインの既定は0dB（素のまま・音割れしにくい）です。声が小さいときだけ少しずつ上げ、録音中のピーク表示が−12〜−6dB（緑の範囲）に来るくらいを目安にしてください。ピークが0dB近くで赤くなると音が荒れるので、その場合はゲインを下げてください。モニターは素の声を最短経路で返すので遅れが最小になります（完全なゼロにはできません。下の診断にbaseLatency／outputLatencyの実測と遅延目安が出ます。Bluetoothイヤホンは通話モードで特に遅れるので有線推奨）。録音クリップは遅延分だけ自動で前に寄せて伴奏と同期させます。</p>
+  <p class="hint" style="margin-bottom:8px">電話用の音声処理（エコー除去・ノイズ抑制・自動音量調整）は切って、音楽録音として無圧縮PCMで録ります。入力ゲインの既定は0dB（素のまま・音割れしにくい）です。声が小さいときだけ少しずつ上げ、録音中のピーク表示が−12〜−6dB（緑の範囲）に来るくらいを目安にしてください。ピークが0dB近くで赤くなると音が荒れるので、その場合はゲインを下げてください。モニターは素の声を最短経路（入力→音量→出力。パン時のみゲインだけのパン段）で返し、AudioContextも最小遅延要求（latencyHint数値指定）で起動します。それでも有線でiOS Safari／WebAudioの入力＋出力バッファ分の遅れは残り、完全なゼロにはできません。下の環境診断にbaseLatency／outputLatency／推定合計を大きく表示するので、その数値をそのまま伝えてください。録音クリップは遅延分だけ自動で前に寄せて伴奏と同期させます。</p>
   <div class="ctl"><div class="lab"><span>入力ゲイン（録音前・録音中に効きます）</span><output id="oInputGainSet">0 dB</output></div>
     <input type="range" id="inputGainSet" min="-12" max="24" step="1" value="0" aria-label="マイク入力ゲイン（dB）"></div>
   <div class="ctl"><div class="lab"><span>モニター音量（イヤホンへ返す自分の声）</span><output id="oMonitorVolSet">100%</output></div>
@@ -789,6 +799,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
 
   <div class="diag-box" id="diagBoxEditor">
     <h3>環境診断（マイク・保存）</h3>
+    <div class="latency-big diag-latency" aria-label="モニター遅延の実測"></div>
     <div class="diag-rows diag-body">確認中…</div>
     <p class="diag-note diag-warn" hidden></p>
     <div class="btn-row">
@@ -834,7 +845,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
         <li>Pitch Correction：本家Antaresのアルゴリズムではなく、音程解析＋補正の簡易版。単音ボーカル向けで、ケロケロ感は出せますが品質は本家に劣ります。音程が合っている部分は元の音のまま残します。解析に数秒かかる場合があります</li>
         <li>Formant / De-Esser / Noise Gate：ブラウザ標準機能での近似処理です（実際に音は変わりますが、専用プラグインとは仕上がりが異なります）</li>
         <li>動画からの音声抽出：MP4/MOVは形式によって取り込めない場合があります</li>
-        <li>モニター遅延：ブラウザとiPhoneの仕組み上ゼロにはできません（診断に実測値表示）。Bluetoothイヤホンは特に大きく、有線推奨。録音クリップは遅延分を自動補正して伴奏に合わせますが、気になる場合はクリップをドラッグで微調整できます</li>
+        <li>モニター遅延：有線でもブラウザとiPhoneの入力＋出力バッファ分は残り、ゼロにはできません（環境診断にbaseLatency／outputLatency／推定合計を大きく表示。録音開始時の値も記録されます）。録音クリップは遅延分を自動補正して伴奏に合わせますが、気になる場合はクリップをドラッグで微調整できます</li>
         <li>プロジェクト保存：端末内IndexedDBへ自動保存されますが、クラウド同期はありません。機種変更や容量不足に備え、ファイル書き出しはバックアップとして併用してください</li>
       </ul></div>
       <div class="col ng"><h4>🚫 できない／やらないこと</h4><ul>
@@ -973,6 +984,7 @@ details.diag-details summary{cursor:pointer;font-weight:500;padding:12px 0 4px;c
       </div>
       <details class="diag-details" id="diagDetailsLib">
         <summary>環境診断（マイク・保存）</summary>
+        <div class="latency-big diag-latency" aria-label="モニター遅延の実測"></div>
         <div class="diag-rows diag-body">確認中…</div>
         <p class="diag-note diag-warn" hidden></p>
         <div class="btn-row">
@@ -1023,10 +1035,14 @@ function toast(msg,ms){const el=$("toast");el.textContent=msg;el.classList.add("
    permission state) and distinguish errors by name instead of
    blaming the user's settings. On a plain HTTPS page opened
    directly (e.g. GitHub Pages index.html in Safari) both work. */
-const APP_VERSION="2026-12-24 clean-fx1";
+const APP_VERSION="2026-12-24 lowlat1";
 const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）",
   micAttempts:"未試行",capturePath:"未開始",recStage:"待機中",micRate:0,micLabel:"",
   monitorInfo:"未起動（再生／REC後に表示）",monitorOk:null,
+  latencyHintUsed:"未起動",recLatencyInfo:"未録音（REC開始時に記録）",
+  latencyHtml:'<div class="lat-head">モニター遅延（実測・推定）</div>'
+    +'<div class="lat-total"><small>未起動（再生／REC後に表示）</small></div>'
+    +'<p class="lat-note">baseLatency／outputLatency／推定合計msをここに大きく表示します。</p>',
   rateInfo:"未取得（REC後に表示）",rateOk:null,takeInfo:"未録音",takeOk:null};
 function inIframe(){try{return window.self!==window.top;}catch(e){return true;}}
 function diagRows(){
@@ -1048,6 +1064,7 @@ function diagRows(){
     ["直近のマイクエラー",micErr,diag.lastMicError?false:true],
     ["AudioContext（sampleRate／遅延実測）",diag.ctxInfo,null],
     ["モニター経路／遅延目安",diag.monitorInfo,diag.monitorOk],
+    ["録音開始時の遅延（記録）",diag.recLatencyInfo,null],
     ["サンプルレート（マイク／エンジン）",diag.rateInfo,diag.rateOk],
     ["直近テイク実測（方式・ピーク・音割れ）",diag.takeInfo,diag.takeOk],
   ];
@@ -1060,6 +1077,7 @@ function updateDiagUI(){
     '<div class="diag-row"><span>'+k+'</span><b class="'+(ok===true?"ok":ok===false?"bad":"")+'">'+
     String(v).replace(/[<>&"]/g,"")+"</b></div>").join("");
   document.querySelectorAll(".diag-body").forEach(el=>{el.innerHTML=rows;});
+  document.querySelectorAll(".diag-latency").forEach(el=>{el.innerHTML=diag.latencyHtml;});
   const warn=embeddedBlockSuspected()
     ?"このプレビュー内ではブラウザがマイク／保存を止めています。GitHub Pages等のHTTPSページをSafariで直接開いてください。それまではJSONバックアップを書き出して保管してください。"
     :(!window.isSecureContext
@@ -1077,7 +1095,9 @@ async function refreshDiag(){
       st.onchange=()=>{diag.micPerm=st.state;updateDiagUI();};
     }catch(e){diag.micPerm="取得不可（このブラウザ）";}
   }else diag.micPerm="取得不可（このブラウザ）";
-  updateDiagUI();
+  if(typeof state!=="undefined"&&state.ctx&&typeof updateMonitorDiag==="function")
+    updateMonitorDiag(); /* re-read base/output latency; it calls updateDiagUI */
+  else updateDiagUI();
 }
 function micErrorMessage(e){
   const name=(e&&e.name)||"Error";
@@ -1414,6 +1434,34 @@ function buildPanStage(ctx,pan,mode){
       try{merge.disconnect();}catch(e){}
     }};
 }
+/* Dry-monitor pan for a mono mic: fan-out gain -> L/R gains ->
+   merger. Gain/routing nodes only, so zero added latency, and no
+   channel splitter or stereo-forcing stage in the monitor path.
+   Same constant-power law as buildPanStage "power" (centre unity
+   per ear, total power identical at every position). Only built
+   when the track is actually panned; centre pan keeps the literal
+   inputGain -> monitorOut -> destination path. */
+function buildMonoPanStage(ctx,pan){
+  const input=ctx.createGain(),merge=ctx.createChannelMerger(2);
+  const gL=ctx.createGain(),gR=ctx.createGain();
+  const g=panLawGains(pan,"power");gL.gain.value=g.l;gR.gain.value=g.r;
+  input.connect(gL);input.connect(gR);
+  gL.connect(merge,0,0);gR.connect(merge,0,1);
+  return {input,output:merge,gL,gR,mode:"power",
+    set(p,when){
+      const gg=panLawGains(p,this.mode);
+      if(when!==undefined){
+        this.gL.gain.setTargetAtTime(gg.l,when,0.03);
+        this.gR.gain.setTargetAtTime(gg.r,when,0.03);
+      }else{this.gL.gain.value=gg.l;this.gR.gain.value=gg.r;}
+    },
+    disconnect(){
+      try{input.disconnect();}catch(e){}
+      try{gL.disconnect();}catch(e){}
+      try{gR.disconnect();}catch(e){}
+      try{merge.disconnect();}catch(e){}
+    }};
+}
 /* A gain that forces its input to stereo (mono upmixed dual-mono),
    so every stage after it -- FX, pan, master -- always sees the
    same channel layout whether the clip is a mono vocal or a stereo
@@ -1483,19 +1531,46 @@ function ensureCtx(){
   if(state.ctx)return state.ctx;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){toast("このブラウザはWeb Audioに対応していません。Safariで開いてください。");return null;}
-  let ctx;
-  try{ctx=new AC({latencyHint:"interactive"});}
-  catch(e1){
-    try{ctx=new AC();}
-    catch(e2){
-      /* never throw into a click handler: a synchronous throw here used
-         to kill REC before getUserMedia was even called (silent fail) */
-      diag.lastMicError=e2;diag.recStage="音声エンジン開始に失敗";updateDiagUI();
-      toast("音声エンジンを開始できませんでした（"+(e2&&e2.name?e2.name:"Error")+"）。タブを開き直して試してください。",8000);
-      return null;
-    }
+  /* Minimum-latency engine, device sample rate:
+     - latencyHint as a small positive number (0.001s = 1ms) asks for
+       the smallest buffer the device allows. A literal 0 is avoided
+       on purpose: implementations that treat 0 as "unspecified" would
+       silently fall back to a larger default buffer, while a tiny
+       positive value is clamped up to the minimum render quantum.
+       If numeric hints are rejected, fall back to "interactive",
+       then to the browser default -- recording must never die here.
+     - sampleRate is deliberately NOT specified: forcing a rate that
+       differs from the mic/hardware rate inserts a resampler (extra
+       delay + quality loss). Unset, the engine runs at the device
+       rate and matches the mic; both rates are shown in diagnostics. */
+  let ctx=null,lastErr=null;
+  const hintAttempts=[
+    ["数値0.001（最小要求）",{latencyHint:0.001}],
+    ["'interactive'",{latencyHint:"interactive"}],
+    ["既定（指定なし）",undefined],
+  ];
+  for(const [label,opts] of hintAttempts){
+    try{ctx=opts?new AC(opts):new AC();diag.latencyHintUsed=label;break;}
+    catch(e){lastErr=e;ctx=null;}
+  }
+  if(!ctx){
+    /* never throw into a click handler: a synchronous throw here used
+       to kill REC before getUserMedia was even called (silent fail) */
+    diag.lastMicError=lastErr;diag.recStage="音声エンジン開始に失敗";updateDiagUI();
+    toast("音声エンジンを開始できませんでした（"+(lastErr&&lastErr.name?lastErr.name:"Error")+"）。タブを開き直して試してください。",8000);
+    return null;
   }
   state.ctx=ctx;
+  /* outputLatency is only meaningful once running, and changes with
+     the output route (wired headset in/out): keep the big diagnostic
+     numbers fresh instead of freezing the values from creation time,
+     when outputLatency often still reads 0 / undefined. */
+  try{ctx.onstatechange=()=>{try{updateMonitorDiag();}catch(e){}};}catch(e){}
+  try{
+    if(navigator.mediaDevices&&navigator.mediaDevices.addEventListener)
+      navigator.mediaDevices.addEventListener("devicechange",
+        ()=>{try{updateMonitorDiag();}catch(e){}});
+  }catch(e){}
   /* pre-warm the AudioWorklet module now (not on the REC path) so REC
      never waits on module loading; failure just means ScriptProcessor */
   try{
@@ -1503,13 +1578,8 @@ function ensureCtx(){
       ensureWorklet(ctx).catch(()=>{});
   }catch(e){}
   try{
-    const ms=v=>(typeof v==="number"&&isFinite(v))?(v*1000).toFixed(1)+"ms":"取得不可";
-    const latSum=(typeof ctx.baseLatency==="number"&&typeof ctx.outputLatency==="number")
-      ?" / モニター遅延の目安 約"+Math.round((ctx.baseLatency+ctx.outputLatency)*1000)+"ms":"";
-    diag.ctxInfo=ctx.sampleRate+"Hz / baseLatency "+ms(ctx.baseLatency)
-      +" / outputLatency "+ms(ctx.outputLatency)+latSum;
-    if(typeof updateDiagUI==="function")updateDiagUI();
     if(typeof updateMonitorDiag==="function")updateMonitorDiag();
+    else if(typeof updateDiagUI==="function")updateDiagUI();
   }catch(e){diag.ctxInfo="取得不可";}
   /* Master: gain -> balance pan -> ceiling -> analyser -> out.
      No always-on compressor/limiter (it pumped and roughened loud
@@ -3981,35 +4051,98 @@ function setAutoScroll(on,announce){
   if(announce)toast(state.follow?"オートスクロールON（再生ヘッド中央固定）":"オートスクロールOFF（手動スクロール優先）");
 }
 function monitorModeLabel(m){return m==="off"?"OFF":(m==="fx"?"FX付き":"ドライ（低遅延）");}
-/* Honest monitor-latency reporting: what path the voice takes, the
-   measured base/output latency, and Bluetooth suspicion. A BT
-   headset in HFP call mode adds 100ms+ and drops to a narrowband
-   mic rate -- no app-side routing can fix that; wired is the fix. */
+/* Honest monitor-latency reporting, refreshed live (ctx state change,
+   device/route change, REC start, manual re-diagnosis): the exact
+   path the voice takes, baseLatency / outputLatency / estimated
+   total in big numbers the user can report as-is, and a snapshot
+   recorded at every recording start. Wired use is assumed: a large
+   outputLatency alone is reported as output-path latency, never
+   blamed on Bluetooth; only a Bluetooth-looking mic label or a
+   narrowband mic rate raises the Bluetooth call-mode suspicion. */
+function latencyNumbers(){
+  const ctx=state.ctx;
+  if(!ctx)return null;
+  const num=v=>(typeof v==="number"&&isFinite(v)&&v>=0)?v:null;
+  const base=num(ctx.baseLatency),out=num(ctx.outputLatency);
+  let fx=0;
+  if(state.monitorMode==="fx"&&rec.track)
+    for(const id of rec.track.proc.order)
+      if(rec.track.proc.modules[id].on)fx+=moduleLatencySec(id);
+  const known=(base!==null||out!==null);
+  const estMs=known?Math.round(((base||0)+(out||0)+fx)*1000):null;
+  return {base,out,fx,estMs,complete:base!==null&&out!==null,
+    sampleRate:ctx.sampleRate,state:ctx.state};
+}
+function latencyPathText(){
+  if(state.monitorMode==="off")return "（返しなし）";
+  if(state.monitorMode==="fx")return "マイク→FX→パン→出力";
+  return (rec.track&&Math.abs(rec.track.pan||0)>0.01)
+    ?"マイク→音量→パン（ゲインのみ）→出力"
+    :"マイク→音量→出力（最短経路）";
+}
+function latencySnapshotText(){
+  const n=latencyNumbers();
+  const ms=v=>v===null?"取得不可":(v*1000).toFixed(1)+"ms";
+  const mode=monitorModeLabel(state.monitorMode);
+  if(!n)return mode+" "+latencyPathText()+" / 未起動";
+  return mode+" "+latencyPathText()
+    +" / 推定合計 "+(n.estMs===null?"取得不可"
+      :(n.complete?"約":"少なくとも約")+n.estMs+"ms")
+    +"（baseLatency "+ms(n.base)+" + outputLatency "+ms(n.out)
+    +(n.fx>0?" + FX "+Math.round(n.fx*1000)+"ms":"")+"）"
+    +" / "+n.sampleRate+"Hz / latencyHint "+diag.latencyHintUsed
+    +(diag.micRate?" / マイク "+diag.micRate+"Hz":"");
+}
 function updateMonitorDiag(){
   const ctx=state.ctx;
   const mode=monitorModeLabel(state.monitorMode);
-  const path=state.monitorMode==="off"?"（返しなし）"
-    :state.monitorMode==="fx"?"マイク→FX→パン→出力"
-    :"マイク→音量→出力（最短経路）";
-  if(!ctx){diag.monitorInfo=mode+" "+path+" / 未起動";diag.monitorOk=null;return;}
-  const base=typeof ctx.baseLatency==="number"?ctx.baseLatency:null;
-  const out=typeof ctx.outputLatency==="number"?ctx.outputLatency:null;
-  let est=(base!==null&&out!==null)?Math.round((base+out)*1000):null;
-  if(est!==null&&state.monitorMode==="fx"&&rec.track){
-    for(const id of rec.track.proc.order)
-      if(rec.track.proc.modules[id].on)est+=Math.round(moduleLatencySec(id)*1000);
+  const path=latencyPathText();
+  if(!ctx){
+    diag.monitorInfo=mode+" "+path+" / 未起動";diag.monitorOk=null;
+    if(typeof updateDiagUI==="function")updateDiagUI();
+    return;
   }
+  const n=latencyNumbers();
+  const ms=v=>v===null?"取得不可":(v*1000).toFixed(1)+"ms";
+  diag.ctxInfo=n.sampleRate+"Hz / baseLatency "+ms(n.base)
+    +" / outputLatency "+ms(n.out)
+    +" / latencyHint "+diag.latencyHintUsed
+    +(n.estMs!==null?" / 推定合計 "+(n.complete?"約":"少なくとも約")+n.estMs+"ms":"");
   const label=diag.micLabel||"";
-  const btLabel=/bluetooth|airpods|buds|wireless|headset/i.test(label);
-  const btRate=diag.micRate>0&&diag.micRate<32000;
-  const btOut=out!==null&&out>0.04;
-  const bt=btLabel||btRate||btOut;
+  const btLikely=/bluetooth|airpods|buds|wireless|headset/i.test(label)
+    ||(diag.micRate>0&&diag.micRate<32000);
+  const highOut=n.out!==null&&n.out>0.04;
+  const warn=btLikely
+    ?" ⚠Bluetooth通話モードの可能性（遅延100ms以上・音質低下）。有線イヤホン推奨"
+    :(highOut?" ⚠outputLatencyが大きい（出力経路側の遅延。有線でもこの数値ならiOS／ブラウザ側の下限）":"");
   diag.monitorInfo=mode+" "+path
-    +(est!==null?" / 遅延目安 約"+est+"ms":" / 遅延 取得不可")
-    +(base!==null?"（base "+Math.round(base*1000)+"ms":"")
-    +(out!==null?" + output "+Math.round(out*1000)+"ms）":base!==null?"）":"")
-    +(bt?" ⚠Bluetoothの可能性（通話モードだと遅延100ms以上・音質低下）。有線イヤホン推奨":"");
-  diag.monitorOk=bt?false:(est!==null&&est<=35&&state.monitorMode==="dry"?true:null);
+    +(n.estMs!==null?" / 遅延目安 "+(n.complete?"約":"少なくとも約")+n.estMs+"ms"
+      :" / 遅延 取得不可（このブラウザはbase／outputLatency未対応）")
+    +"（base "+ms(n.base)+" + output "+ms(n.out)
+    +(n.fx>0?" + FX "+Math.round(n.fx*1000)+"ms":"")+"）"+warn;
+  diag.monitorOk=btLikely?false
+    :(n.complete&&n.estMs!==null&&n.estMs<=35&&state.monitorMode==="dry"?true:null);
+  /* big, reportable numbers */
+  const total=n.estMs===null
+    ?'<small>取得不可（このブラウザは遅延値を返しません）</small>'
+    :(n.complete?"約 "+n.estMs:"少なくとも約 "+n.estMs)+"<span>ms</span>";
+  diag.latencyHtml='<div class="lat-head">モニター遅延（実測・推定）'
+    +(state.monitorMode==="fx"?"・FX分込み":"")+'</div>'
+    +'<div class="lat-total">'+total+'</div>'
+    +'<div class="lat-grid">'
+    +'<div><span>baseLatency</span><b>'+ms(n.base)+'</b></div>'
+    +'<div><span>outputLatency</span><b>'+ms(n.out)+'</b></div>'
+    +'<div><span>推定合計</span><b>'+(n.estMs===null?"取得不可"
+      :(n.complete?"約":"少なくとも約")+n.estMs+"ms")+'</b></div>'
+    +'<div><span>sampleRate（エンジン）</span><b>'+n.sampleRate+'Hz</b></div>'
+    +'<div><span>latencyHint</span><b>'+diag.latencyHintUsed+'</b></div>'
+    +'<div><span>モニター経路</span><b>'+mode+' '+path+'</b></div>'
+    +'</div>'
+    +'<p class="lat-note">この数値（baseLatency／outputLatency／推定合計）をそのまま伝えてください。'
+    +(n.complete?"":"outputLatency等が取得できないため、推定合計は下限です。")
+    +'有線でも入力＋出力バッファ分はiOS Safari／WebAudioの構造上残ります（128サンプル＝'
+    +(128000/n.sampleRate).toFixed(1)+'msが1バッファの目安）。'
+    +(warn?warn.replace(/^ /,""):"")+'</p>';
   if(typeof updateDiagUI==="function")updateDiagUI();
 }
 function setMonitorMode(mode){
@@ -4048,6 +4181,7 @@ function setInputGainDb(db){
 function disconnectMonitor(){
   if(rec.inputGain&&rec.monitorIn){try{rec.inputGain.disconnect(rec.monitorIn);}catch(e){}}
   if(rec.inputGain&&rec.monitorOut){try{rec.inputGain.disconnect(rec.monitorOut);}catch(e){}}
+  if(rec.inputGain&&rec.monitorPanStage){try{rec.inputGain.disconnect(rec.monitorPanStage.input);}catch(e){}}
   if(rec.monitorModules)for(const id in rec.monitorModules)cleanupModule(rec.monitorModules[id]);
   if(rec.monitorFxOut){try{rec.monitorFxOut.disconnect();}catch(e){}rec.monitorFxOut=null;}
   if(rec.monitorPanStage){rec.monitorPanStage.disconnect();rec.monitorPanStage=null;}
@@ -4068,15 +4202,14 @@ function buildMonitor(){
   updateMonitorDiag();
   if(state.monitorMode!=="fx"){
     if(Math.abs(t.pan||0)>0.01){
-      /* Panned track: insert only a gain-only pan stage (zero added
-         latency, no processing) so the L/R position is audible in
-         the monitor too. Centre pan keeps the literal shortest
-         path below. Capture/analyser are parallel taps off
-         inputGain, never in series with the monitor. */
-      rec.monitorIn=stereoGain(ctx);
-      rec.monitorPanStage=buildPanStage(ctx,t.pan,"power");
-      rec.inputGain.connect(rec.monitorIn);
-      rec.monitorIn.connect(rec.monitorPanStage.input);
+      /* Panned track: insert only a mono gain-only pan stage
+         (fan-out -> L/R gains -> merger; zero added latency, no
+         splitter, no stereo forcing, no processing) so the L/R
+         position is audible in the monitor too. Centre pan keeps
+         the literal shortest path below. Capture/analyser are
+         parallel taps off inputGain, never in series here. */
+      rec.monitorPanStage=buildMonoPanStage(ctx,t.pan);
+      rec.inputGain.connect(rec.monitorPanStage.input);
       rec.monitorPanStage.output.connect(rec.monitorOut);
     }else{
       /* default: shortest path inputGain -> monitorOut -> destination.
@@ -4225,10 +4358,15 @@ function ensureWorklet(ctx){
    level that worked is remembered, so later REC taps start there
    (inside the tap gesture) instead of re-failing first. */
 const MIC_CONSTRAINT_LEVELS=[
-  /* No sampleRate constraint: forcing 48kHz while the AudioContext
-     runs at the hardware rate (or vice versa) inserts a resampler
-     in the capture path. Leaving it unset lets mic and engine share
-     the device rate; the actual rates are shown in diagnostics. */
+  /* Latency audit of these constraints: no sampleRate constraint
+     (forcing a rate different from the engine/hardware rate inserts
+     a resampler in the capture path) and nothing exact -- every
+     preference is "ideal", so iOS never has to run a format
+     conversion to satisfy us. EC/NS/AGC/voice-isolation OFF keeps
+     phone-call processing (and its lookahead buffers) out of the
+     path; channelCount ideal 1 matches the mono vocal capture and
+     is a plain downmix, no buffering. Mic and engine share the
+     device rate; both actual rates are shown in diagnostics. */
   {label:"音楽用（処理OFF・モノラル）",
    c:{audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},
      autoGainControl:{ideal:false},voiceIsolation:{ideal:false},channelCount:{ideal:1}}}},
@@ -4657,6 +4795,13 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
     diag.capturePath="ScriptProcessor 無圧縮PCM";
   }
   if(rec.captureNode){
+    /* Parallel tap, guaranteed by construction: capture branches off
+       inputGain alongside the analyser and the monitor; neither the
+       worklet nor the ScriptProcessor fallback ever sits in series
+       with the monitor path, so capture buffering (2048-sample
+       worklet batches / 4096-sample ScriptProcessor) cannot delay
+       what the singer hears. The muted sink only keeps the
+       processor pulled by the render graph; it outputs silence. */
     rec.captureMute=ctx.createGain();rec.captureMute.gain.value=0;
     rec.inputGain.connect(rec.captureNode);
     rec.captureNode.connect(rec.captureMute);
@@ -4690,6 +4835,14 @@ async function startRecording(streamPromise,track,startPosAtTap,token){
   rec.startCtxTime=state.startCtxTime;
   rec.active=true;
   buildMonitor();
+  /* Record the latency numbers exactly as they are at this take's
+     start (ctx running, route settled) into the diagnostics, so the
+     user can report them as-is afterwards. */
+  try{
+    diag.recLatencyInfo=new Date().toLocaleTimeString("ja-JP")+" "
+      +latencySnapshotText();
+    updateMonitorDiag();
+  }catch(e){}
   if(rec.recorder)rec.recorder.start(250);
   rec.startAt=performance.now();
   showRecbar(track);
