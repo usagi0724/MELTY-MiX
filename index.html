@@ -980,11 +980,17 @@ function toast(msg,ms){const el=$("toast");el.textContent=msg;el.classList.add("
    permission state) and distinguish errors by name instead of
    blaming the user's settings. On a plain HTTPS page opened
    directly (e.g. GitHub Pages index.html in Safari) both work. */
-const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）"};
+const APP_VERSION="2026-12-24 mic-fix3";
+const diag={idb:"未確認",idbOk:null,micPerm:"未確認",lastMicError:null,lastIdbError:null,micSettings:"未取得（REC後に表示）",micSettingsOk:null,ctxInfo:"未起動（再生／REC後に表示）",
+  micAttempts:"未試行",capturePath:"未開始",recStage:"待機中"};
 function inIframe(){try{return window.self!==window.top;}catch(e){return true;}}
 function diagRows(){
   const md=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+  const micErr=diag.lastMicError
+    ?((diag.lastMicError.name||"Error")+(diag.lastMicError.message?"："+diag.lastMicError.message:""))
+    :"なし";
   return [
+    ["アプリ版（更新確認用）",APP_VERSION,null],
     ["安全なコンテキスト (isSecureContext)",window.isSecureContext?"はい":"いいえ",!!window.isSecureContext],
     ["プロトコル",location.protocol,location.protocol==="https:"||location.protocol==="file:"],
     ["iframe内に埋め込み表示",inIframe()?"はい（プレビュー等）":"いいえ（直接表示）",!inIframe()],
@@ -992,6 +998,9 @@ function diagRows(){
     ["mediaDevices (getUserMedia)",md?"利用可能":"利用不可",md],
     ["マイク許可状態",diag.micPerm,diag.micPerm==="granted"?true:(diag.micPerm==="denied"?false:null)],
     ["マイク適用設定（getSettings）",diag.micSettings,diag.micSettingsOk],
+    ["マイク取得の試行（制約フォールバック）",diag.micAttempts,null],
+    ["録音の状態／方式",diag.recStage+" / "+diag.capturePath,diag.lastMicError?false:null],
+    ["直近のマイクエラー",micErr,diag.lastMicError?false:true],
     ["AudioContext（sampleRate／遅延実測）",diag.ctxInfo,null],
   ];
 }
@@ -1042,6 +1051,13 @@ function micErrorMessage(e){
       +"最新のiPhone SafariでHTTPSページを直接開いてください。";
   if(name==="AbortError")
     return "マイクの開始が中断されました（AbortError）。RECをもう一度押してください。";
+  if(name==="TimeoutError")
+    return "マイクの応答がありませんでした（TimeoutError："+(e&&e.message?e.message:"時間切れ")+"）。"
+      +"許可ダイアログが出ていたら「許可」を選んで、RECをもう一度押してください。"
+      +"出ていなかった場合は、タブを閉じて開き直してからRECを押してください。";
+  if(name==="AudioContextError")
+    return "音声エンジンを開始できませんでした（AudioContextError："+(e&&e.message?e.message:"")+"）。"
+      +"通話や他の録音アプリを閉じて、RECをもう一度押してください。直らない場合はタブを開き直してください。";
   return "マイクを開始できませんでした（"+name+(e&&e.message?"："+e.message:"")+"）。"+embedded;
 }
 function idbErrorMessage(e){
@@ -1306,7 +1322,25 @@ function ensureCtx(){
   if(state.ctx)return state.ctx;
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!AC){toast("このブラウザはWeb Audioに対応していません。Safariで開いてください。");return null;}
-  let ctx;try{ctx=new AC({latencyHint:"interactive"});}catch(e){ctx=new AC();}state.ctx=ctx;
+  let ctx;
+  try{ctx=new AC({latencyHint:"interactive"});}
+  catch(e1){
+    try{ctx=new AC();}
+    catch(e2){
+      /* never throw into a click handler: a synchronous throw here used
+         to kill REC before getUserMedia was even called (silent fail) */
+      diag.lastMicError=e2;diag.recStage="音声エンジン開始に失敗";updateDiagUI();
+      toast("音声エンジンを開始できませんでした（"+(e2&&e2.name?e2.name:"Error")+"）。タブを開き直して試してください。",8000);
+      return null;
+    }
+  }
+  state.ctx=ctx;
+  /* pre-warm the AudioWorklet module now (not on the REC path) so REC
+     never waits on module loading; failure just means ScriptProcessor */
+  try{
+    if(typeof rec!=="undefined"&&typeof ensureWorklet==="function")
+      ensureWorklet(ctx).catch(()=>{});
+  }catch(e){}
   try{
     const ms=v=>(typeof v==="number"&&isFinite(v))?(v*1000).toFixed(1)+"ms":"取得不可";
     diag.ctxInfo=ctx.sampleRate+"Hz / baseLatency "+ms(ctx.baseLatency)
@@ -3223,7 +3257,8 @@ const rec={stream:null,recorder:null,chunks:[],startAt:0,analyser:null,into:null
   liveEl:null,liveCanvas:null,liveTag:null,liveH:72,liveTagText:"",
   srcNode:null,floatBuf:null,monitorOn:true,cachedStream:null,counting:false,countCancel:false,
   inputGain:null,captureNode:null,captureMute:null,pcmChunks:[],pcmLen:0,peakHold:0,peakShownAt:0,
-  pcmPending:null,pcmPendingFill:0,workletPromise:null,
+  pcmPending:null,pcmPendingFill:0,workletPromise:null,workletFailed:false,
+  constraintLevel:0,startToken:0,watchdog:0,
   monitorIn:null,monitorOut:null,monitorModules:null};
 function setAutoScroll(on,announce){
   state.follow=!!on;
@@ -3321,7 +3356,19 @@ function buildMonitor(){
   rec.inputGain.connect(rec.monitorIn);
 }
 function rebuildMonitor(){if(rec.active)buildMonitor();}
+/* Recording stage is ALWAYS visible: REC must never look unresponsive.
+   The bar appears the instant REC is tapped (マイク取得中), then 録音中,
+   and on failure it stays up with the error name instead of vanishing. */
+function setRecStatus(title,sub){
+  diag.recStage=title;
+  const t=$("recTitle"),s=$("recSub");
+  if(t)t.textContent=title;
+  if(s&&sub)s.textContent=sub;
+  const bar=$("recbar");if(bar)bar.classList.add("show");
+  updateDiagUI();
+}
 function showRecbar(track){
+  diag.recStage="● 録音中";
   $("recTitle").textContent="● 録音中";
   $("recSub").textContent="録音先：「"+track.name+"」に新しいクリップとして追加（既存の音源は上書きされません）";
   rec.monitorOn=state.monitorMode!=="off";syncRecSettingsUI();setAutoScroll(state.follow,false);
@@ -3365,8 +3412,12 @@ function flushPcm(){
    ScriptProcessor, then to high-bitrate MediaRecorder. */
 function ensureWorklet(ctx){
   if(rec.workletPromise)return rec.workletPromise;
-  if(!ctx.audioWorklet||typeof AudioWorkletNode==="undefined")
+  if(rec.workletFailed)
+    return Promise.reject(new Error("AudioWorklet unavailable (previous load failed)"));
+  if(!ctx.audioWorklet||typeof AudioWorkletNode==="undefined"){
+    rec.workletFailed=true;
     return Promise.reject(new Error("AudioWorklet unavailable"));
+  }
   const code="class MeltyPcmCapture extends AudioWorkletProcessor{"
     +"process(inputs){const ch=inputs[0]&&inputs[0][0];"
     +"if(ch&&ch.length)this.port.postMessage(ch.slice(0));return true;}}"
@@ -3374,64 +3425,176 @@ function ensureWorklet(ctx){
   const url=URL.createObjectURL(new Blob([code],{type:"application/javascript"}));
   rec.workletPromise=ctx.audioWorklet.addModule(url)
     .then(()=>{URL.revokeObjectURL(url);})
-    .catch(e=>{URL.revokeObjectURL(url);rec.workletPromise=null;throw e;});
+    .catch(e=>{URL.revokeObjectURL(url);rec.workletPromise=null;
+      rec.workletFailed=true; /* don't retry a broken Blob-module load on every REC */
+      throw e;});
   return rec.workletPromise;
 }
-/* One-tap REC. This runs synchronously inside the click handler:
-   AudioContext creation/resume and the getUserMedia() call both
-   START here, with no await and no modal in between (iOS Safari
-   user-gesture requirement). The mic stream is cached and reused,
-   so after the first permission grant REC never re-prompts.
-   Destination = selected track, start = current playhead, and the
-   take is added as a NEW clip (existing audio is never overwritten).
-   Pressing REC again stops. */
+/* ---- mic acquisition with staged constraint fallback ----
+   Music recording, not a phone call: echo cancellation / noise
+   suppression / auto gain OFF and 48kHz mono are requested as IDEAL
+   only (a bare boolean is an exact constraint in WebKit and can make
+   iOS Safari reject the whole request). ANY rejection retries with
+   looser constraints, ending at plain {audio:true}: recording must
+   never die because a quality preference was unsatisfiable. The
+   level that worked is remembered, so later REC taps start there
+   (inside the tap gesture) instead of re-failing first. */
+const MIC_CONSTRAINT_LEVELS=[
+  {label:"音楽用（処理OFF・48kHz理想）",
+   c:{audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},
+     autoGainControl:{ideal:false},sampleRate:{ideal:48000},channelCount:{ideal:1}}}},
+  {label:"音楽用（処理OFFのみ）",
+   c:{audio:{echoCancellation:{ideal:false},noiseSuppression:{ideal:false},
+     autoGainControl:{ideal:false}}}},
+  {label:"標準（audio:true）",c:{audio:true}},
+];
+function micTimeoutError(what,ms){
+  const e=new Error(what+"が"+Math.round(ms/1000)+"秒以内に応答しませんでした");
+  e.name="TimeoutError";return e;
+}
+function withTimeout(promise,ms,what){
+  return Promise.race([promise,
+    new Promise((_,rej)=>setTimeout(()=>rej(micTimeoutError(what,ms)),ms))]);
+}
+function cachedStreamUsable(){
+  const st=rec.cachedStream;
+  if(!st)return false;
+  const tracks=st.getAudioTracks();
+  /* live is not enough: an iOS route change / interruption can leave a
+     track live but muted (silence) or disabled. Reacquire instead of
+     recording nothing. */
+  return tracks.length>0&&tracks.some(t=>t.readyState==="live"&&!t.muted&&t.enabled!==false);
+}
+function dropCachedStream(){
+  if(rec.cachedStream){
+    try{rec.cachedStream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});}catch(e){}
+    rec.cachedStream=null;
+  }
+}
+/* Starts SYNCHRONOUSLY in the REC click handler: the first
+   getUserMedia() call happens before any await, timer or AudioContext
+   work, so iOS Safari sees it inside the user gesture. */
+function acquireMicStream(){
+  if(cachedStreamUsable()){
+    diag.micAttempts="許可済みマイクを再利用（再許可なし）";
+    return Promise.resolve(rec.cachedStream);
+  }
+  dropCachedStream(); /* ended/muted/disabled cache: never reuse it */
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){
+    diag.micAttempts="mediaDevices 利用不可";
+    return Promise.reject(new TypeError("navigator.mediaDevices.getUserMedia is not available"));
+  }
+  const attempts=[];
+  let level=clamp(rec.constraintLevel||0,0,MIC_CONSTRAINT_LEVELS.length-1);
+  const tryLevel=()=>{
+    const spec=MIC_CONSTRAINT_LEVELS[level];
+    attempts.push(spec.label);
+    diag.micAttempts=attempts.join(" → ");
+    let p;
+    try{p=navigator.mediaDevices.getUserMedia(spec.c);}
+    catch(e){p=Promise.reject(e);}
+    return p.then(stream=>{
+      rec.constraintLevel=level; /* start here next time */
+      diag.micAttempts=attempts.join(" → ")+" ＝ 成功";
+      return stream;
+    }).catch(e=>{
+      attempts[attempts.length-1]=spec.label+" ✕ "+((e&&e.name)||"Error");
+      diag.micAttempts=attempts.join(" → ");
+      updateDiagUI();
+      if(level<MIC_CONSTRAINT_LEVELS.length-1){
+        level++;
+        return tryLevel(); /* looser constraints, whatever the error was */
+      }
+      throw e;
+    });
+  };
+  const chain=tryLevel();
+  /* If the permission prompt is never answered / never appears, REC
+     must not hang silently forever. A stream that arrives after the
+     timeout is cached so the next REC tap starts instantly. */
+  chain.then(stream=>{if(!rec.active&&!rec.starting)rec.cachedStream=stream;},
+             ()=>{});
+  return withTimeout(chain,20000,"マイク取得");
+}
+/* One-tap REC. Runs synchronously inside the click handler:
+   getUserMedia() starts FIRST (before AudioContext work), with no
+   await and no modal in between (iOS Safari user-gesture rule).
+   The status bar shows every stage, and every failure lands on
+   screen with its error name — no silent returns anywhere.
+   Destination = selected track, start = current playhead, take is
+   a NEW clip (existing audio is never overwritten). REC again stops. */
 function handleRecTap(intoTrack){
-  if(rec.active){stopRecording();return;}
-  if(rec.counting){rec.countCancel=true;return;}
-  if(rec.starting)return;
-  const track=intoTrack||sel()||state.tracks.find(t=>t.kind==="vocal")||state.tracks[0]||null;
-  if(!track){
-    toast("先に「＋ トラックを追加」からボーカル録音トラックを作ってください。",5200);
-    openSheet("sheetAdd");
-    return;
-  }
-  const ctx=ensureCtx();
-  if(ctx&&ctx.state==="suspended")ctx.resume();
-  let streamPromise;
-  /* Music recording constraints: phone-call processing OFF (echo
-     cancellation / noise suppression / auto gain thin the voice and
-     pump the level), 48kHz mono ideal for vocals. If a device rejects
-     the full set, fall back step by step instead of failing REC. */
-  const micConstraints={audio:{echoCancellation:false,noiseSuppression:false,
-    autoGainControl:false,sampleRate:{ideal:48000},channelCount:{ideal:1}}};
-  if(rec.cachedStream&&rec.cachedStream.getAudioTracks().some(t=>t.readyState==="live")){
-    const tr=rec.cachedStream.getAudioTracks()[0];
-    if(tr&&tr.applyConstraints)
-      tr.applyConstraints(micConstraints.audio).catch(()=>{});
-    streamPromise=Promise.resolve(rec.cachedStream);
-  }else if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+  try{
+    if(rec.active){stopRecording();return;}
+    if(rec.counting){
+      rec.countCancel=true;
+      setRecStatus("カウントインをキャンセル中…","少し待ってからRECを押してください。");
+      return;
+    }
+    if(rec.starting){
+      toast("マイク取得中です。許可ダイアログが出ていたら「許可」を選んでください。",5200);
+      return;
+    }
+    const track=intoTrack||sel()||state.tracks.find(t=>t.kind==="vocal")||state.tracks[0]||null;
+    if(!track){
+      toast("録音先のトラックがありません。先に「＋ トラックを追加」からボーカル録音トラックを作ってください。",6200);
+      openSheet("sheetAdd");
+      return;
+    }
+    const startPos=state.playing?currentPos():state.playhead; // captured at the REC tap
+    const token=++rec.startToken;
+    rec.starting=true;
+    diag.lastMicError=null;
+    setRecStatus("マイク取得中…",
+      "録音先：「"+track.name+"」。許可ダイアログが出たら「許可」を選んでください。");
+    const stopBtn=$("btnRecStop");
+    if(stopBtn){stopBtn.disabled=true;stopBtn.style.opacity=.45;}
+    /* 1) mic first, synchronously, inside the gesture */
+    const streamPromise=acquireMicStream();
+    /* 2) then audio engine create/resume, still in the gesture,
+          but never allowed to block or kill mic acquisition */
     try{
-      streamPromise=navigator.mediaDevices.getUserMedia(micConstraints)
-        .catch(e=>{
-          if(e&&(e.name==="OverconstrainedError"||e.name==="TypeError"))
-            return navigator.mediaDevices.getUserMedia({audio:{
-              echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-          throw e;
-        })
-        .catch(e=>{
-          if(e&&(e.name==="OverconstrainedError"||e.name==="TypeError"))
-            return navigator.mediaDevices.getUserMedia({audio:true});
-          throw e;
-        });
-    }catch(e){streamPromise=Promise.reject(e);}
-  }else{
-    streamPromise=Promise.reject(new TypeError("navigator.mediaDevices.getUserMedia is not available"));
+      const ctx=ensureCtx();
+      if(ctx&&ctx.state!=="running")ctx.resume().catch(()=>{});
+    }catch(e){/* startRecording reports it with a name */}
+    /* watchdog: whatever hangs, REC can never stay dead until reload */
+    clearTimeout(rec.watchdog);
+    rec.watchdog=setTimeout(()=>{
+      if(rec.starting&&rec.startToken===token&&!rec.active){
+        rec.starting=false;rec.startToken++;
+        const e=micTimeoutError("録音開始",30000);
+        diag.lastMicError=e;
+        setRecStatus("録音を開始できませんでした（TimeoutError）",
+          micErrorMessage(e));
+        toast(micErrorMessage(e),9000);
+      }
+    },30000);
+    startRecording(streamPromise,track,startPos,token)
+      .then(started=>{
+        if(started===false&&rec.startToken===token&&!rec.active){
+          /* count-in cancel etc.: already explained on screen */
+        }
+      })
+      .catch(e=>{
+        if(rec.startToken!==token)return; /* superseded by a newer tap */
+        diag.lastMicError=e;refreshDiag();
+        setRecStatus("録音を開始できませんでした（"+((e&&e.name)||"Error")+"）",
+          micErrorMessage(e));
+        toast(micErrorMessage(e),10000);
+      })
+      .finally(()=>{
+        if(rec.startToken===token){
+          rec.starting=false;clearTimeout(rec.watchdog);
+        }
+      });
+  }catch(e){
+    /* a synchronous throw in the tap handler must still be visible */
+    rec.starting=false;
+    diag.lastMicError=e;
+    try{setRecStatus("録音を開始できませんでした（"+((e&&e.name)||"Error")+"）",
+      micErrorMessage(e));}catch(_){}
+    toast(micErrorMessage(e),10000);
   }
-  const startPos=state.playing?currentPos():state.playhead; // captured at the REC tap
-  rec.starting=true;
-  startRecording(streamPromise,track,startPos)
-    .catch(e=>{diag.lastMicError=e;updateDiagUI();toast(micErrorMessage(e),9000);})
-    .finally(()=>{rec.starting=false;});
 }
 function attachLiveClip(){
   if(!rec.active||!rec.track)return;
@@ -3542,15 +3705,16 @@ function recFrame(pos){
   positionLiveClip();
   drawLiveWave();
 }
-async function startRecording(streamPromise,track,startPosAtTap){
-  if(rec.active)return;
-  let stream;
-  try{stream=await streamPromise;}
-  catch(e){
-    diag.lastMicError=e;refreshDiag();updateDiagUI();
-    toast(micErrorMessage(e),9000);
-    return;
+async function startRecording(streamPromise,track,startPosAtTap,token){
+  if(rec.active)return true;
+  /* throws on every failure: handleRecTap shows the error name on
+     screen. No silent return paths in here. */
+  const stream=await streamPromise;
+  if(token!==undefined&&token!==rec.startToken){
+    rec.cachedStream=stream; /* superseded tap: keep mic for next REC */
+    return false;
   }
+  setRecStatus("マイク取得OK・録音準備中…","録音先：「"+track.name+"」");
   rec.cachedStream=stream;rec.stream=stream;
   diag.lastMicError=null;diag.micPerm="granted";
   const micLabel=(stream.getAudioTracks()[0]&&stream.getAudioTracks()[0].label)||"マイク（名称非公開）";
@@ -3570,16 +3734,34 @@ async function startRecording(streamPromise,track,startPosAtTap){
   updateDiagUI();
   stream.getAudioTracks().forEach(tr=>{
     tr.onended=()=>{if(rec.cachedStream===stream)rec.cachedStream=null;};
+    tr.onmute=()=>{if(!rec.active&&rec.cachedStream===stream)rec.cachedStream=null;};
   });
   const ctx=ensureCtx();
-  if(!ctx)return; // stream stays cached for the next REC tap
-  if(ctx.state==="suspended")await ctx.resume();
+  if(!ctx){
+    const e=new Error("AudioContextを作成できませんでした");
+    e.name="AudioContextError";throw e; /* stream stays cached */
+  }
+  if(ctx.state!=="running"){
+    /* iOS: resume() outside the gesture (e.g. after a long permission
+       prompt) can stay pending forever, and state can be
+       "interrupted". Never await it unbounded — that was a silent
+       REC hang. Time out, then fail loudly so the next tap (a fresh
+       gesture, mic already cached) can start immediately. */
+    setRecStatus("音声エンジン起動中…","少し待ってください。");
+    try{await withTimeout(ctx.resume(),1200,"音声エンジン起動");}
+    catch(e){/* checked by state below */}
+    if(token!==undefined&&token!==rec.startToken)return false;
+    if(ctx.state!=="running"){
+      const e=new Error("AudioContextが "+ctx.state+" のまま起動しませんでした");
+      e.name="AudioContextError";throw e;
+    }
+  }
   rec.into=track;rec.track=track;rec.createdTrack=false;
   if(state.countInBars>0){
     // optional count-in (default off): metronome bars before recording
     rec.counting=true;rec.countCancel=false;
     showRecbar(track);
-    $("recTitle").textContent="カウントイン…";
+    setRecStatus("カウントイン…","メトロノームのあと録音が始まります。RECでもう一度押すとキャンセル。");
     const beats=state.countInBars*(state.beatsPerBar||4),bs=beatSec();
     const t0=ctx.currentTime+0.06;
     for(let i=0;i<beats;i++)metroClick(i%(state.beatsPerBar||4),t0+i*bs);
@@ -3590,9 +3772,11 @@ async function startRecording(streamPromise,track,startPosAtTap){
     if(rec.countCancel){
       rec.countCancel=false;rec.track=null;
       $("recbar").classList.remove("show","live");
+      diag.recStage="待機中";updateDiagUI();
       toast("カウントインをキャンセルしました。");
-      return;
+      return false;
     }
+    if(token!==undefined&&token!==rec.startToken)return false;
   }
   const startPos=(typeof startPosAtTap==="number")?startPosAtTap:(state.playing?currentPos():state.playhead);
   if(state.playing)pause();
@@ -3617,20 +3801,31 @@ async function startRecording(streamPromise,track,startPosAtTap){
      compression, no main-thread dropouts). Init is awaited BEFORE
      playback starts so backing and voice stay in sync; a short
      timeout keeps REC responsive on devices where it hangs. */
+  setRecStatus("録音準備中…","無圧縮PCMキャプチャを準備しています。");
   try{
-    await Promise.race([ensureWorklet(ctx),
-      new Promise((_,rej)=>setTimeout(()=>rej(new Error("worklet timeout")),1800))]);
+    await withTimeout(ensureWorklet(ctx),1200,"AudioWorklet準備");
     const node=new AudioWorkletNode(ctx,"melty-pcm-capture",
       {numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
     node.port.onmessage=e=>{if(rec.active)pushPcmFloat(e.data);};
     rec.captureNode=node;
-  }catch(e){rec.captureNode=null;}
+    diag.capturePath="AudioWorklet 無圧縮PCM";
+  }catch(e){
+    /* Worklet failure/timeout must never stop recording: fall through
+       to ScriptProcessor uncompressed PCM below. */
+    rec.captureNode=null;
+    diag.capturePath="AudioWorklet不可（"+((e&&e.name)||"Error")+"）→ 代替へ";
+  }
+  if(token!==undefined&&token!==rec.startToken){
+    if(rec.captureNode){try{rec.captureNode.disconnect();}catch(e){}rec.captureNode=null;}
+    return false;
+  }
   if(!rec.captureNode&&ctx.createScriptProcessor){
     /* fallback: ScriptProcessor raw PCM (still uncompressed) */
     rec.captureNode=ctx.createScriptProcessor(1024,1,1);
     rec.captureNode.onaudioprocess=e=>{
       if(rec.active)pushPcmFloat(e.inputBuffer.getChannelData(0));
     };
+    diag.capturePath="ScriptProcessor 無圧縮PCM";
   }
   if(rec.captureNode){
     rec.captureMute=ctx.createGain();rec.captureMute.gain.value=0;
@@ -3651,14 +3846,15 @@ async function startRecording(streamPromise,track,startPosAtTap){
     if(rec.recorder){
       rec.recorder.ondataavailable=e=>{if(e.data&&e.data.size)rec.chunks.push(e.data);};
       rec.recorder.onstop=finishRecording;
+      diag.capturePath="MediaRecorder（最終フォールバック）";
     }
   }
   if(!rec.captureNode&&!rec.recorder){
-    toast("この環境では録音を開始できませんでした。SafariでHTTPSページを直接開いて試してください。",6500);
     disconnectMonitor();
     if(rec.srcNode){try{rec.srcNode.disconnect();}catch(err){}rec.srcNode=null;}
     rec.inputGain=null;rec.stream=null;rec.track=null; // cachedStream kept
-    return;
+    const e=new Error("AudioWorklet／ScriptProcessor／MediaRecorderのどれも使えません");
+    e.name="NotSupportedError";throw e;
   }
   // single clock: backing playback starts on AudioContext time
   play(startPos);
@@ -3673,7 +3869,9 @@ async function startRecording(streamPromise,track,startPosAtTap){
   $("btnRecord").classList.add("live");
   attachLiveClip();
   if(state.follow)setScrollLeft(Math.max(0,startPos*state.pxPerSec));
+  updateDiagUI();
   toast("録音中… タイムラインが自動で流れます。終わったらRECをもう一度、または「停止して取り込む」を押してください。");
+  return true;
 }
 
 function stopRecording(){
@@ -4852,7 +5050,10 @@ function init(){
   };
   $("btnRecord").onclick=()=>handleRecTap(sel());
   $("btnRecordHere").onclick=()=>{handleRecTap(sel());closeSheets();};
-  $("btnRecClose").onclick=()=>{$("recbar").classList.remove("show");toast("録音は続いています。RECをもう一度押すと停止して取り込みます。");};
+  $("btnRecClose").onclick=()=>{
+    $("recbar").classList.remove("show");
+    if(rec.active)toast("録音は続いています。RECをもう一度押すと停止して取り込みます。");
+  };
   $("btnRecStop").onclick=stopRecording;
 
   $("btnExport").onclick=async()=>{
@@ -5136,11 +5337,35 @@ function init(){
     resizeTimer=setTimeout(()=>renderTracks(),180);
   });
 }
+/* Last-resort visibility: an unexpected error during REC start must
+   reach the screen (and diagnostics), never die silently in console. */
+window.addEventListener("unhandledrejection",e=>{
+  const err=(e&&e.reason)||new Error("unknown");
+  if(rec.starting&&!rec.active){
+    rec.starting=false;clearTimeout(rec.watchdog);
+    diag.lastMicError=err;
+    setRecStatus("録音を開始できませんでした（"+((err&&err.name)||"Error")+"）",
+      micErrorMessage(err));
+    toast(micErrorMessage(err),10000);
+  }
+});
 init();
-</script>
-<script>
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+/* Service Worker (GitHub Pages top-level HTTPS only; skipped inside
+   preview iframes): always check for a newer sw.js bypassing HTTP
+   cache, and reload once when a NEW worker takes control so a stale
+   cached build can never linger. First install does not reload. */
+if("serviceWorker" in navigator&&location.protocol==="https:"&&!inIframe()){
+  const hadController=!!navigator.serviceWorker.controller;
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(hadController&&!swReloaded&&!rec.active&&!rec.starting){
+      swReloaded=true;location.reload();
+    }
+  });
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js",{updateViaCache:"none"})
+      .then(reg=>reg.update()).catch(()=>{});
+  });
 }
 </script>
 </body>
