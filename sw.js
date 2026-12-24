@@ -1,4 +1,4 @@
-const CACHE_NAME = "melty-mix-20261224";
+const CACHE_NAME = "melty-mix-20261224-audio1";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
